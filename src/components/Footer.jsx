@@ -1,230 +1,170 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import { Clock, Phone, Mail, MapPin, ArrowUpRight } from "lucide-react";
 import {
-  Clock3,
-  Phone,
-  Mail,
-  MapPin,
-} from "lucide-react";
+  FaFacebookF,
+  FaInstagram,
+  FaLinkedinIn,
+  FaYoutube,
+} from "react-icons/fa";
 
-import { FaFacebookF, FaInstagram, FaLinkedinIn, FaYoutube, FaTwitter } from "react-icons/fa";
+const navLinks = [
+  { label: "HOME", to: "/" },
+  { label: "SERVICES", to: "/#experts" },
+  { label: "ABOUT US", to: "/#about" },
+  { label: "OUR TEAM", to: "/#team" },
+  { label: "CONTACT US", to: "/#contact" },
+  { label: "BLOGS", to: "/blogs" },
+];
+
+const propertyHighlights = [
+  "Residential Plots & Villas",
+  "Commercial Investments",
+  "Site Visit Assistance",
+  "Legal & RERA Guidance",
+];
+
+const socialLinks = [
+  { name: "Instagram", href: "#instagram", Icon: FaInstagram },
+  { name: "YouTube", href: "#youtube", Icon: FaYoutube },
+  { name: "LinkedIn", href: "#linkedin", Icon: FaLinkedinIn },
+  { name: "Facebook", href: "#facebook", Icon: FaFacebookF },
+];
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 bg-[#102D50] text-white">
-      {/* MAIN FOOTER CONTENT */}
-      <div className="mx-auto max-w-7xl px-6 py-16 md:px-10 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
-          {/* COLUMN 1: BRAND & SOCIAL */}
-          <div className="lg:col-span-5">
-            {/* <a href="#" className="inline-flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-sm border border-[#D9A441]/50 bg-[#D9A441]/15 font-serif text-xl font-bold text-[#D9A441]">
-                V
-              </span>
-              <div className="leading-tight">
-                <span className="block font-serif text-2xl font-bold tracking-wide text-white">
-                  VIRSAA
-                </span>
-                <span className="block text-[10px] font-semibold uppercase tracking-[3px] text-[#D9A441]">
-                  Properties
-                </span>
-              </div>
-            </a> */}
+    <footer className="relative bg-gradient-to-br from-[#0B1F38] via-[#102D50] to-[#09182B] text-white">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 lg:px-10 lg:py-16">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          {/* COLUMN 1: LOGO, DESCRIPTION & SOCIAL ICONS */}
+          <div className="lg:col-span-4">
+            <Link to="/" className="inline-flex items-center">
+              <img
+                src="/virsaa-logo.png"
+                alt="Virsaa Properties"
+                className="h-12 w-auto object-contain brightness-0 invert"
+              />
+            </Link>
 
-<Link to="/" className="inline-flex items-center">
-  <img
-    src="/virsaa-logo.png"
-    alt="Virsaa Properties"
-    className="h-11 w-auto object-contain brightness-0 invert"
-  />
-</Link>
-
-            <p className="mt-5 max-w-sm text-sm leading-7 text-white/75">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/80">
               Your trusted real estate partner, specializing in residential and
               commercial properties, smart investments, and portfolio guidance.
               Transparent service with dedicated support at every step.
             </p>
 
-            <div className="mt-7">
-              <p className="text-xs font-semibold uppercase tracking-[2px] text-[#E6B95C]">
-                Follow Us on Social Media
+            <div className="mt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#D9A441]">
+                Follow Us On Social Media
               </p>
-
-              <div className="mt-3.5 flex items-center gap-3">
-                <a
-                  href="#instagram"
-                  aria-label="Instagram"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/85 transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50]"
-                >
-                  <FaInstagram size={16} />
-                </a>
-
-                <a
-                  href="#youtube"
-                  aria-label="YouTube"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/85 transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50]"
-                >
-                  <FaYoutube size={16} />
-                </a>
-
-                <a
-                  href="#linkedin"
-                  aria-label="LinkedIn"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/85 transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50]"
-                >
-                  <FaLinkedinIn size={16} />
-                </a>
-
-                <a
-                  href="#facebook"
-                  aria-label="Facebook"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white/85 transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50]"
-                >
-                  <FaFacebookF size={16} />
-                </a>
+              <div className="mt-3 flex items-center gap-3">
+                {socialLinks.map(({ name, href, Icon }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    aria-label={name}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-sm text-white transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50]"
+                  >
+                    <Icon />
+                  </a>
+                ))}
               </div>
             </div>
           </div>
 
           {/* COLUMN 2: NAVIGATE */}
-          <div className="lg:col-span-3">
-            <h3 className="text-sm font-bold uppercase tracking-[2px] text-white">
-              NAVIGATE
+          <div className="lg:col-span-2">
+            <h3 className="text-xs font-bold uppercase tracking-[2px] text-white">
+              Navigate
             </h3>
-            <div className="mt-2 h-[2px] w-8 bg-[#D9A441]"></div>
+            <div className="mt-2 h-[2px] w-7 bg-[#D9A441]" />
 
-            <ul className="mt-6 space-y-3 text-xs font-semibold uppercase tracking-[1.5px]">
-              <li>
-                <a
-                  href="#"
-                  className="text-[#D9A441] transition hover:text-white"
-                >
-                  HOME
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#expertise"
-                  className="text-white/80 transition hover:text-[#D9A441]"
-                >
-                  SERVICES
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#about"
-                  className="text-white/80 transition hover:text-[#D9A441]"
-                >
-                  ABOUT US
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#team"
-                  className="text-white/80 transition hover:text-[#D9A441]"
-                >
-                  OUR TEAM
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#contact"
-                  className="text-white/80 transition hover:text-[#D9A441]"
-                >
-                  CONTACT US
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#testimonials"
-                  className="text-white/80 transition hover:text-[#D9A441]"
-                >
-                  REVIEWS
-                </a>
-              </li>
+            <ul className="mt-5 space-y-2.5">
+              {navLinks.map((link) => (
+                <li key={link.label}>
+                  <Link
+                    to={link.to}
+                    className="text-xs font-semibold uppercase tracking-[1.2px] text-white/85 transition hover:text-[#D9A441]"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
 
-            <div className="mt-7 space-y-2 border-t border-white/10 pt-4 text-xs text-white/65">
-              <div>
-                <a
-                  href="#privacy-policy"
-                  className="underline underline-offset-4 transition hover:text-[#D9A441]"
-                >
-                  Privacy Policy
-                </a>
-              </div>
-              <div>
-                <a
-                  href="#accessibility-statement"
-                  className="underline underline-offset-4 transition hover:text-[#D9A441]"
-                >
-                  Accessibility Statement
-                </a>
-              </div>
+            <div className="mt-6 space-y-1.5 border-t border-white/10 pt-4 text-xs text-white/65">
+              <Link to="/privacy-policy" className="block underline hover:text-[#D9A441]">
+                Privacy Policy
+              </Link>
+              <Link to="/accessibility" className="block underline hover:text-[#D9A441]">
+                Accessibility Statement
+              </Link>
             </div>
           </div>
 
-          {/* COLUMN 3: CONTACT US */}
-          <div className="lg:col-span-4">
-            <h3 className="text-sm font-bold uppercase tracking-[2px] text-white">
-              CONTACT US
+          {/* COLUMN 3: WHAT WE OFFER (Middle green space cover karne ke liye) */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-[2px] text-white">
+              Property Focus
             </h3>
-            <div className="mt-2 h-[2px] w-8 bg-[#D9A441]"></div>
+            <div className="mt-2 h-[2px] w-7 bg-[#D9A441]" />
 
-            <div className="mt-6 space-y-5 text-sm text-white/80">
-              <div className="flex items-start gap-3.5">
-                <Clock3
-                  className="mt-0.5 shrink-0 text-[#D9A441]"
-                  size={19}
-                />
-                <p className="leading-relaxed">
-                  Monday - Saturday,
-                  <br />
-                  10:00 AM - 6:00 PM
-                </p>
-              </div>
+            <ul className="mt-5 space-y-3 text-sm text-white/80">
+              {propertyHighlights.map((item) => (
+                <li key={item} className="flex items-center gap-2.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#D9A441]" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              <div className="flex items-center gap-3.5">
-                <Phone className="shrink-0 text-[#D9A441]" size={19} />
-                <a
-                  href="tel:+91XXXXXXXXXX"
-                  className="transition hover:text-[#D9A441]"
-                >
+          {/* COLUMN 4: CONTACT US + QUICK ENQUIRY CARD (Right green space cover karne ke liye) */}
+          <div className="lg:col-span-3">
+            <h3 className="text-xs font-bold uppercase tracking-[2px] text-white">
+              Contact Us
+            </h3>
+            <div className="mt-2 h-[2px] w-7 bg-[#D9A441]" />
+
+            <ul className="mt-5 space-y-3.5 text-sm text-white/85">
+              <li className="flex items-start gap-3">
+                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]" />
+                <span>Monday - Saturday, 10:00 AM - 6:00 PM</span>
+              </li>
+              <li className="flex items-center gap-3">
+                <Phone className="h-4 w-4 shrink-0 text-[#D9A441]" />
+                <a href="tel:+910000000000" className="hover:text-[#D9A441]">
                   +91 XXXXX XXXXX
                 </a>
-              </div>
-
-              <div className="flex items-center gap-3.5">
-                <Mail className="shrink-0 text-[#D9A441]" size={19} />
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail className="h-4 w-4 shrink-0 text-[#D9A441]" />
                 <a
                   href="mailto:info@virsaaproperties.com"
-                  className="transition hover:text-[#D9A441]"
+                  className="hover:text-[#D9A441]"
                 >
                   info@virsaaproperties.com
                 </a>
-              </div>
+              </li>
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#D9A441]" />
+                <span>Your Office Address, City, State, India</span>
+              </li>
+            </ul>
 
-              <div className="flex items-start gap-3.5">
-                <MapPin
-                  className="mt-0.5 shrink-0 text-[#D9A441]"
-                  size={19}
-                />
-                <p className="leading-relaxed">
-                  Your Office Address,
-                  <br />
-                  City, State,
-                  <br />
-                  India
-                </p>
-              </div>
+            <div className="mt-5 rounded-sm border border-[#D9A441]/30 bg-white/5 p-3.5">
+              <p className="text-xs font-semibold text-white">
+                Planning a property visit?
+              </p>
+              <a
+                href="/#contact"
+                className="mt-1.5 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[1.2px] text-[#D9A441] hover:underline"
+              >
+                <span>Request Callback</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* BOTTOM COPYRIGHT BAR */}
-      <div className="border-t border-white/10 bg-[#0B203A] px-6 py-4 text-center text-xs text-white/70">
-        © 2026 by Virsaa Properties. All Rights Reserved.
       </div>
     </footer>
   );

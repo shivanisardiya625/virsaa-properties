@@ -74,7 +74,7 @@ export default function Navbar() {
   <img
     src="/virsaa-logo.png"
     alt="Virsaa Properties"
-    className="h-11 w-auto object-contain transition-all duration-300 sm:h-12 md:h-14"
+    className="h-16 w-auto max-w-[260px] object-contain transition-all duration-300 sm:h-20 sm:max-w-[320px] md:h-[84px]"
   />
 </Link>
 

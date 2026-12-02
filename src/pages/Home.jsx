@@ -313,6 +313,33 @@ useEffect(() => {
                   </p>
                 </div>
 
+                
+                
+{/* COMPACT CTA SECTION */}
+<div className="mt-7 bg-[#102D50] px-5 py-4">
+
+  <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#D9A441]">
+    Virsaa Properties
+  </p>
+
+  <h3 className="mt-2 font-serif text-lg font-semibold text-white">
+    Let's Find Your Dream Home.
+  </h3>
+
+  <p className="mt-2 text-xs leading-5 text-gray-300">
+    Connect with us and take the first step towards your perfect property.
+  </p>
+
+  <div className="mt-3 flex items-center gap-2">
+    <Phone size={16} className="text-[#D9A441]" />
+    <span className="text-xs font-medium text-white">
+      Connect With Our Team
+    </span>
+  </div>
+
+</div>
+
+
               </div>
             </div>
 
