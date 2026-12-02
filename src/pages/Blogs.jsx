@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, X, Calendar, Clock } from "lucide-react";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
-
 
 const categories = [
   "All Posts",
@@ -134,12 +133,11 @@ const blogPosts = [
 
 const POSTS_PER_PAGE = 3;
 
- function Blogs() {
+function Blogs() {
   const [selectedCategory, setSelectedCategory] = useState("All Posts");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedPost, setSelectedPost] = useState(null);
 
-  // Category filter
   const filteredPosts =
     selectedCategory === "All Posts"
       ? blogPosts
@@ -156,6 +154,15 @@ const POSTS_PER_PAGE = 3;
     startIndex + POSTS_PER_PAGE
   );
 
+  useEffect(() => {
+    if (!selectedPost) return;
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedPost(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedPost]);
+
   const handleCategoryChange = (category) => {
     setSelectedCategory(category);
     setCurrentPage(1);
@@ -164,212 +171,209 @@ const POSTS_PER_PAGE = 3;
   const handlePageChange = (page) => {
     if (page < 1 || page > totalPages) return;
     setCurrentPage(page);
+    document
+      .getElementById("blogs")
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
     <>
+      <Navbar />
 
-<Navbar />
-
-    <section
+     <section
   id="blogs"
-  className="relative z-10 min-h-screen bg-white pb-16 pt-28 md:pb-24 md:pt-36"
+  className="relative z-10 min-h-screen bg-white pb-14 pt-28 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
 >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8 lg:px-10">
-        {/* CATEGORY FILTER BAR */}
-        <div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-b border-gray-200 pb-5">
-          {categories.map((category) => {
-            const isActive = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() => handleCategoryChange(category)}
-                className={`relative pb-1 text-sm font-medium transition-colors duration-200 ${
-                  isActive
-                    ? "font-semibold text-[#D9A441]"
-                    : "text-[#102D50]/75 hover:text-[#102D50]"
-                }`}
-              >
-                {category}
-                {isActive && (
-                  <span className="absolute -bottom-[21px] left-0 h-[2px] w-full bg-[#D9A441]"></span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ACTIVE CATEGORY HEADING */}
-        <div className="mt-10 mb-8 flex items-end justify-between">
-          <div>
-            <h2 className="font-serif text-3xl font-bold text-[#102D50] md:text-4xl">
-              {selectedCategory}
-            </h2>
-            <div className="mt-3 h-1 w-14 rounded-full bg-[#D9A441]"></div>
+        <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-10">
+          {/* CATEGORY FILTER BAR */}
+          <div className="flex flex-nowrap items-center gap-x-8 overflow-x-auto border-b border-gray-200 pb-4 sm:flex-wrap sm:gap-x-7 sm:gap-y-3 sm:overflow-x-visible sm:pb-5">
+            {categories.map((category) => {
+              const isActive = selectedCategory === category;
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => handleCategoryChange(category)}
+                  className={`relative shrink-0 pb-1 text-xs font-medium transition-colors duration-200 sm:text-sm ${
+                    isActive
+                      ? "font-semibold text-[#D9A441]"
+                      : "text-[#102D50]/75 hover:text-[#102D50]"
+                  }`}
+                >
+                  {category}
+                  {isActive && (
+                    <span className="absolute -bottom-[17px] left-0 h-[2px] w-full bg-[#D9A441] sm:-bottom-[21px]" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <span className="text-xs font-medium text-gray-400">
-            Showing {visiblePosts.length} of {filteredPosts.length} articles
-          </span>
-        </div>
+          {/* ACTIVE CATEGORY HEADING */}
+          <div className="mb-7 mt-8 flex flex-col gap-2 sm:mb-8 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-serif text-2xl font-bold text-[#102D50] sm:text-3xl md:text-4xl">
+                {selectedCategory}
+              </h2>
+              <div className="mt-2.5 h-1 w-14 rounded-full bg-[#D9A441]" />
+            </div>
 
-        {/* BLOG CARDS GRID */}
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {visiblePosts.map((post) => (
-            <article
-              key={post.id}
-              onClick={() => setSelectedPost(post)}
-              className="group flex cursor-pointer flex-col overflow-hidden border border-gray-200 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#D9A441] hover:shadow-xl"
-            >
-              {/* CARD IMAGE */}
-              <div className="relative h-[225px] w-full overflow-hidden bg-[#E8EDF4]">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-                <span className="absolute left-3 top-3 bg-[#102D50]/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#E6B95C]">
-                  {post.category}
-                </span>
-              </div>
+            <span className="text-xs font-medium text-gray-500">
+              Showing {visiblePosts.length} of {filteredPosts.length} articles
+            </span>
+          </div>
 
-              {/* CARD BODY */}
-              <div className="flex flex-1 flex-col p-6">
-                {/* META: DATE & READ TIME */}
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                  <span>{post.date}</span>
-                  <span>•</span>
-                  <span>{post.readTime}</span>
-                </div>
-
-                {/* TITLE */}
-                <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-[#102D50] transition group-hover:text-[#D9A441]">
-                  {post.title}
-                </h3>
-
-                {/* EXCERPT */}
-                <p className="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">
-                  {post.excerpt}
-                </p>
-
-                {/* READ MORE LINK */}
-                <div className="mt-auto pt-5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#102D50] transition group-hover:text-[#D9A441]">
-                    Read Article <span>→</span>
+          {/* BLOG CARDS GRID */}
+          <div className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {visiblePosts.map((post) => (
+              <article
+                key={post.id}
+                onClick={() => setSelectedPost(post)}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-sm border border-gray-200 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#D9A441] hover:shadow-xl"
+              >
+                {/* CARD IMAGE */}
+                <div className="relative h-48 w-full overflow-hidden bg-[#E8EDF4] sm:h-56 md:h-[225px]">
+                  <img
+                    src={post.image}
+                    alt={post.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  />
+                  <span className="absolute left-3 top-3 bg-[#102D50]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6B95C] sm:text-[11px]">
+                    {post.category}
                   </span>
                 </div>
-              </div>
-            </article>
-          ))}
-        </div>
 
-        {/* WORKING PAGINATION */}
-        <div className="mt-12 flex items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => handlePageChange(currentPage - 1)}
-            disabled={currentPage === 1}
-            aria-label="Previous page"
-            className="flex h-9 w-9 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <ChevronLeft size={18} />
-          </button>
+                {/* CARD BODY */}
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="flex items-center gap-2 text-xs text-gray-500">
+                    <span>{post.date}</span>
+                    <span>•</span>
+                    <span>{post.readTime}</span>
+                  </div>
 
-          {Array.from({ length: totalPages }, (_, index) => {
-            const page = index + 1;
-            const isCurrent = page === currentPage;
-            return (
-              <button
-                key={page}
-                type="button"
-                onClick={() => handlePageChange(page)}
-                className={`flex h-9 w-9 items-center justify-center rounded-sm text-sm font-semibold transition ${
-                  isCurrent
-                    ? "bg-[#102D50] text-[#D9A441]"
-                    : "text-[#102D50]/75 hover:bg-[#F4F6F9] hover:text-[#102D50]"
-                }`}
-              >
-                {page}
-              </button>
-            );
-          })}
+                  <h3 className="mt-2.5 font-serif text-lg font-bold leading-snug text-[#102D50] transition group-hover:text-[#D9A441] sm:mt-3 sm:text-xl">
+                    {post.title}
+                  </h3>
 
-          <button
-            type="button"
-            onClick={() => handlePageChange(currentPage + 1)}
-            disabled={currentPage === totalPages}
-            aria-label="Next page"
-            className="flex h-9 w-9 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
-          >
-            <ChevronRight size={18} />
-          </button>
-        </div>
-      </div>
+                  <p className="mt-2.5 line-clamp-3 text-sm leading-6 text-gray-600 sm:mt-3">
+                    {post.excerpt}
+                  </p>
 
-      {/* ARTICLE READER MODAL (Card par click karne par poora blog khulega) */}
-      {selectedPost && (
-        <div
-          onClick={() => setSelectedPost(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#102D50]/70 p-4 backdrop-blur-sm"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm bg-white shadow-2xl"
-          >
+                  <div className="mt-auto pt-5">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#102D50] transition group-hover:text-[#D9A441]">
+                      Read Article <span>→</span>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {/* PAGINATION */}
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-1.5 sm:mt-12 sm:gap-2">
             <button
               type="button"
-              onClick={() => setSelectedPost(null)}
-              aria-label="Close article"
-              className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#102D50] text-white transition hover:bg-[#D9A441] hover:text-[#102D50]"
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
             >
-              <X size={18} />
+              <ChevronLeft size={18} />
             </button>
 
-            <img
-              src={selectedPost.image}
-              alt={selectedPost.title}
-              className="h-64 w-full object-cover"
-            />
+            {Array.from({ length: totalPages }, (_, index) => {
+              const page = index + 1;
+              const isCurrent = page === currentPage;
+              return (
+                <button
+                  key={page}
+                  type="button"
+                  onClick={() => handlePageChange(page)}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-sm font-semibold transition ${
+                    isCurrent
+                      ? "bg-[#102D50] text-[#D9A441]"
+                      : "text-[#102D50]/75 hover:bg-[#F4F6F9] hover:text-[#102D50]"
+                  }`}
+                >
+                  {page}
+                </button>
+              );
+            })}
 
-            <div className="p-6 md:p-8">
-              <span className="inline-block bg-[#102D50] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#D9A441]">
-                {selectedPost.category}
-              </span>
-
-              <div className="mt-4 flex items-center gap-4 text-xs text-gray-500">
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar size={14} className="text-[#D9A441]" />
-                  {selectedPost.date}, 2026
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Clock size={14} className="text-[#D9A441]" />
-                  {selectedPost.readTime}
-                </span>
-              </div>
-
-              <h3 className="mt-3 font-serif text-2xl font-bold leading-snug text-[#102D50] md:text-3xl">
-                {selectedPost.title}
-              </h3>
-
-              <div className="mt-4 h-1 w-14 rounded-full bg-[#D9A441]"></div>
-
-              <p className="mt-5 text-base leading-8 text-gray-600">
-                {selectedPost.excerpt}
-              </p>
-
-              <p className="mt-4 text-base leading-8 text-gray-600">
-                {selectedPost.content}
-              </p>
-            </div>
+            <button
+              type="button"
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              <ChevronRight size={18} />
+            </button>
           </div>
         </div>
-      )}
-    </section>
 
-    <Footer />
+        {/* ARTICLE READER MODAL */}
+        {selectedPost && (
+          <div
+            onClick={() => setSelectedPost(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#102D50]/70 p-3 backdrop-blur-sm sm:p-6"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm bg-white shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setSelectedPost(null)}
+                aria-label="Close article"
+                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#102D50] text-white transition hover:bg-[#D9A441] hover:text-[#102D50] sm:right-4 sm:top-4"
+              >
+                <X size={18} />
+              </button>
 
+              <img
+                src={selectedPost.image}
+                alt={selectedPost.title}
+                className="h-48 w-full object-cover sm:h-64"
+              />
+
+              <div className="p-5 sm:p-8">
+                <span className="inline-block bg-[#102D50] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#D9A441] sm:text-xs">
+                  {selectedPost.category}
+                </span>
+
+                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Calendar size={14} className="text-[#D9A441]" />
+                    {selectedPost.date}, 2026
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Clock size={14} className="text-[#D9A441]" />
+                    {selectedPost.readTime}
+                  </span>
+                </div>
+
+                <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-[#102D50] sm:text-2xl md:text-3xl">
+                  {selectedPost.title}
+                </h3>
+
+                <div className="mt-4 h-1 w-14 rounded-full bg-[#D9A441]" />
+
+                <p className="mt-5 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
+                  {selectedPost.excerpt}
+                </p>
+
+                <p className="mt-4 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
+                  {selectedPost.content}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <Footer />
     </>
   );
 }
