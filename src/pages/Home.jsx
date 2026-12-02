@@ -87,7 +87,7 @@ const testimonials = [
     quote:
       "Finding a home that fits both lifestyle and long-term value can be overwhelming, but the team made the entire process effortless. From site visits to paperwork, every detail was handled with honesty, clarity, and prompt follow-ups.",
     author: "Ananya Sharma",
-   image: SECOND_TESTIMONIAL_BG,
+    image: SECOND_TESTIMONIAL_BG,
   },
   {
     quote:
@@ -96,8 +96,6 @@ const testimonials = [
     image: SECOND_TESTIMONIAL_BG,
   },
 ];
-
-
 
 function Home() {
   const videoSlotRef = useRef(null);
@@ -124,35 +122,30 @@ function Home() {
     alert("Thank you! Your enquiry has been submitted.");
   };
 
+  const [activeTestimonial, setActiveTestimonial] = useState(0);
+  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
 
-const [activeTestimonial, setActiveTestimonial] = useState(0);
-const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
-
-const handlePrevTestimonial = () => {
-  setActiveTestimonial((prev) =>
-    prev === 0 ? testimonials.length - 1 : prev - 1
-  );
-};
-
-const handleNextTestimonial = () => {
-  setActiveTestimonial((prev) =>
-    prev === testimonials.length - 1 ? 0 : prev + 1
-  );
-};
-
-useEffect(() => {
-  if (isTestimonialPaused) return;
-  const timer = setInterval(() => {
+  const handlePrevTestimonial = () => {
     setActiveTestimonial((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1
+      prev === 0 ? testimonials.length - 1 : prev - 1,
     );
-  }, 5000);
-  return () => clearInterval(timer);
-}, [isTestimonialPaused]);
+  };
 
+  const handleNextTestimonial = () => {
+    setActiveTestimonial((prev) =>
+      prev === testimonials.length - 1 ? 0 : prev + 1,
+    );
+  };
 
-
-
+  useEffect(() => {
+    if (isTestimonialPaused) return;
+    const timer = setInterval(() => {
+      setActiveTestimonial((prev) =>
+        prev === testimonials.length - 1 ? 0 : prev + 1,
+      );
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isTestimonialPaused]);
 
   return (
     <>
@@ -160,7 +153,6 @@ useEffect(() => {
 
       {/* overflow-hidden hata kar overflow-x-clip rakha hai taaki sticky/fixed position block na ho */}
       <main className="overflow-x-clip bg-white">
-
         {/* HERO SECTION */}
         <section className="relative z-10 flex min-h-[720px] items-center bg-[#102D50]">
           <div className="absolute inset-0">
@@ -192,7 +184,6 @@ useEffect(() => {
 
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-36 md:px-8">
             <div className="max-w-3xl">
-
               <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-medium text-[#E6B95C] backdrop-blur-md">
                 <span className="h-2 w-2 rounded-full bg-[#D9A441]"></span>
                 YOUR TRUSTED REAL ESTATE PARTNER
@@ -200,9 +191,7 @@ useEffect(() => {
 
               <h1 className="mb-6 font-serif text-5xl font-bold leading-tight text-white md:text-7xl">
                 Find Your
-                <span className="block text-[#D9A441]">
-                  Dream Property
-                </span>
+                <span className="block text-[#D9A441]">Dream Property</span>
                 With Confidence.
               </h1>
 
@@ -228,13 +217,11 @@ useEffect(() => {
                   Discover More
                 </a>
               </div>
-
             </div>
           </div>
 
           <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#102D50]/40 to-transparent"></div>
         </section>
-
 
         {/* CONTACT SECTION */}
         <section
@@ -242,10 +229,8 @@ useEffect(() => {
           className="relative z-10 bg-white px-5 py-20 md:px-10 lg:py-24"
         >
           <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-20">
-
             {/* LEFT CONTENT */}
             <div className="border-b border-gray-200 pb-12 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-16">
-
               <h2 className="font-serif text-4xl font-semibold text-[#102D50]">
                 Get in Touch
               </h2>
@@ -266,7 +251,6 @@ useEffect(() => {
 
               {/* CONTACT DETAILS */}
               <div className="mt-7 space-y-6 text-gray-500">
-
                 <div className="flex items-start gap-4">
                   <Clock3
                     className="mt-0.5 shrink-0 text-[#D9A441]"
@@ -280,23 +264,13 @@ useEffect(() => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <Phone
-                    className="shrink-0 text-[#D9A441]"
-                    size={21}
-                  />
-                  <p className="text-[15px]">
-                    +91 XXXXX XXXXX
-                  </p>
+                  <Phone className="shrink-0 text-[#D9A441]" size={21} />
+                  <p className="text-[15px]">+91 XXXXX XXXXX</p>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <Mail
-                    className="shrink-0 text-[#D9A441]"
-                    size={21}
-                  />
-                  <p className="text-[15px]">
-                    info@yourcompany.com
-                  </p>
+                  <Mail className="shrink-0 text-[#D9A441]" size={21} />
+                  <p className="text-[15px]">info@yourcompany.com</p>
                 </div>
 
                 <div className="flex items-start gap-4">
@@ -313,40 +287,33 @@ useEffect(() => {
                   </p>
                 </div>
 
-                
-                
-{/* COMPACT CTA SECTION */}
-<div className="mt-7 bg-[#102D50] px-5 py-4">
+                {/* COMPACT CTA SECTION */}
+                <div className="mt-7 bg-[#102D50] px-5 py-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#D9A441]">
+                    Virsaa Properties
+                  </p>
 
-  <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#D9A441]">
-    Virsaa Properties
-  </p>
+                  <h3 className="mt-2 font-serif text-lg font-semibold text-white">
+                    Let's Find Your Dream Home.
+                  </h3>
 
-  <h3 className="mt-2 font-serif text-lg font-semibold text-white">
-    Let's Find Your Dream Home.
-  </h3>
+                  <p className="mt-2 text-xs leading-5 text-gray-300">
+                    Connect with us and take the first step towards your perfect
+                    property.
+                  </p>
 
-  <p className="mt-2 text-xs leading-5 text-gray-300">
-    Connect with us and take the first step towards your perfect property.
-  </p>
-
-  <div className="mt-3 flex items-center gap-2">
-    <Phone size={16} className="text-[#D9A441]" />
-    <span className="text-xs font-medium text-white">
-      Connect With Our Team
-    </span>
-  </div>
-
-</div>
-
-
+                  <div className="mt-3 flex items-center gap-2">
+                    <Phone size={16} className="text-[#D9A441]" />
+                    <span className="text-xs font-medium text-white">
+                      Connect With Our Team
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 
-
             {/* RIGHT FORM */}
             <div>
-
               <h2 className="font-serif text-2xl font-semibold text-[#102D50]">
                 Contact Us
               </h2>
@@ -358,7 +325,6 @@ useEffect(() => {
               </p>
 
               <form onSubmit={handleSubmit} className="mt-8">
-
                 {/* NAME */}
                 <div className="mb-6">
                   <label className="mb-2 block text-sm font-medium text-gray-800">
@@ -373,10 +339,8 @@ useEffect(() => {
                   />
                 </div>
 
-
                 {/* EMAIL AND PHONE */}
                 <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-
                   <div>
                     <label className="mb-2 block text-sm font-medium text-gray-800">
                       Email *
@@ -396,7 +360,6 @@ useEffect(() => {
                     </label>
 
                     <div className="flex items-center gap-2 border-b border-gray-300 py-3 focus-within:border-[#D9A441]">
-
                       <select
                         aria-label="Country code"
                         className="w-[95px] bg-transparent text-sm outline-none"
@@ -413,12 +376,9 @@ useEffect(() => {
                         required
                         className="min-w-0 w-full bg-transparent text-sm outline-none"
                       />
-
                     </div>
                   </div>
-
                 </div>
-
 
                 {/* REQUIREMENT */}
                 <div className="mb-7">
@@ -433,7 +393,6 @@ useEffect(() => {
                     className="w-full resize-none border-b border-gray-300 bg-transparent py-3 text-sm outline-none transition focus:border-[#D9A441]"
                   ></textarea>
                 </div>
-
 
                 {/* ENQUIRY TYPE */}
                 <div className="mb-7">
@@ -457,7 +416,6 @@ useEffect(() => {
                   </select>
                 </div>
 
-
                 {/* SUBMIT BUTTON */}
                 <button
                   type="submit"
@@ -465,19 +423,17 @@ useEffect(() => {
                 >
                   SUBMIT
                 </button>
-
               </form>
             </div>
-
           </div>
         </section>
 
-
         {/* OUR EXPERTISE SECTION */}
-        <section id="experts" className="relative z-10 bg-[#F4F6F9] px-5 py-20 md:px-10 md:py-24">
-
+        <section
+          id="experts"
+          className="relative z-10 bg-[#F4F6F9] px-5 py-20 md:px-10 md:py-24"
+        >
           <div className="relative z-10 mx-auto max-w-7xl">
-
             {/* SECTION HEADING */}
             <div className="mx-auto mb-14 max-w-3xl text-center">
               <span className="text-sm font-bold uppercase tracking-[3px] text-[#D9A441]">
@@ -489,8 +445,8 @@ useEffect(() => {
               </h2>
 
               <p className="mt-5 text-base leading-8 text-[#26364A]/75 md:text-xl">
-                At Virsaa Properties, we focus on what matters most —
-                delivering reliable real estate solutions built around your needs.
+                At Virsaa Properties, we focus on what matters most — delivering
+                reliable real estate solutions built around your needs.
               </p>
 
               <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-[#D9A441]"></div>
@@ -498,10 +454,8 @@ useEffect(() => {
 
             {/* EXPERTISE CARDS */}
             <div className="grid items-stretch gap-7 md:grid-cols-3">
-
               {/* CARD 1 */}
               <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-
                 <div className="mb-7 flex justify-center text-[#102D50]">
                   <svg
                     width="70"
@@ -533,8 +487,10 @@ useEffect(() => {
                   start to finish.
                 </p>
 
-                <a href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]">
+                <a
+                  href="#contact"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                >
                   LEARN MORE
                   <span className="text-xl text-[#D9A441]">→</span>
                 </a>
@@ -542,7 +498,6 @@ useEffect(() => {
 
               {/* CARD 2 */}
               <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-
                 <div className="mb-7 flex justify-center text-[#102D50]">
                   <svg
                     width="76"
@@ -570,13 +525,15 @@ useEffect(() => {
                 </h3>
 
                 <p className="mt-5 min-h-[110px] text-base leading-7 text-[#26364A]/75">
-                  Whether you're a first-time investor or growing your portfolio,
-                  we provide expert guidance backed by market research and
-                  valuable insights.
+                  Whether you're a first-time investor or growing your
+                  portfolio, we provide expert guidance backed by market
+                  research and valuable insights.
                 </p>
 
-                <a href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]">
+                <a
+                  href="#contact"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                >
                   LEARN MORE
                   <span className="text-xl text-[#D9A441]">→</span>
                 </a>
@@ -584,7 +541,6 @@ useEffect(() => {
 
               {/* CARD 3 */}
               <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-
                 <div className="mb-7 flex justify-center text-[#102D50]">
                   <svg
                     width="70"
@@ -615,26 +571,28 @@ useEffect(() => {
 
                 <p className="mt-5 min-h-[110px] text-base leading-7 text-[#26364A]/75">
                   We offer reliable property management support, including
-                  tenant coordination, maintenance and regular updates
-                  to make property ownership easier.
+                  tenant coordination, maintenance and regular updates to make
+                  property ownership easier.
                 </p>
 
-                <a href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]">
+                <a
+                  href="#contact"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                >
                   LEARN MORE
                   <span className="text-xl text-[#D9A441]">→</span>
                 </a>
               </div>
-
             </div>
           </div>
         </section>
 
-
         {/* ABOUT VIRSAA SECTION */}
-        <section id="about" className="relative z-10 bg-white px-5 py-20 md:px-10 md:py-24">
+        <section
+          id="about"
+          className="relative z-10 bg-white px-5 py-20 md:px-10 md:py-24"
+        >
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-
             {/* LEFT IMAGE */}
             <div className="relative mx-auto w-full max-w-[420px]">
               <div className="relative h-[480px] overflow-hidden rounded-sm md:h-[560px]">
@@ -670,7 +628,6 @@ useEffect(() => {
 
             {/* RIGHT CONTENT */}
             <div className="lg:py-5">
-
               <span className="text-sm font-bold uppercase tracking-[3px] text-[#D9A441]">
                 Who We Are
               </span>
@@ -682,25 +639,25 @@ useEffect(() => {
               <div className="mt-5 h-1 w-20 rounded-full bg-[#D9A441]"></div>
 
               <div className="mt-6 space-y-4 text-base leading-[1.9] text-[#26364A]/75 md:text-lg">
-
                 <p>
-                  Welcome to Virsaa Properties, your trusted partner in real estate.
-                  We are dedicated to helping you discover the right property
-                  opportunities with confidence, clarity and convenience.
+                  Welcome to Virsaa Properties, your trusted partner in real
+                  estate. We are dedicated to helping you discover the right
+                  property opportunities with confidence, clarity and
+                  convenience.
                 </p>
 
                 <p>
                   From finding your dream home to exploring residential and
-                  commercial investment opportunities, we aim to make every
-                  step of your property journey simple and transparent.
+                  commercial investment opportunities, we aim to make every step
+                  of your property journey simple and transparent.
                 </p>
 
                 <p>
                   Our approach is built on trust, personalized guidance and a
                   commitment to understanding your needs. We work towards
-                  providing a smooth property experience with support at every step.
+                  providing a smooth property experience with support at every
+                  step.
                 </p>
-
               </div>
 
               {/* MEET OUR TEAM BUTTON */}
@@ -709,7 +666,6 @@ useEffect(() => {
                 className="mt-8 inline-flex items-center gap-3 bg-[#D9A441] px-7 py-4 text-sm font-bold text-[#102D50] transition duration-300 hover:bg-[#102D50] hover:text-white"
               >
                 MEET OUR TEAM
-
                 <svg
                   width="18"
                   height="18"
@@ -723,11 +679,9 @@ useEffect(() => {
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </a>
-
             </div>
           </div>
         </section>
-
 
         {/* VIDEO SECTION (Sirf is section ke dauran video screen par fix/lock rahega) */}
         <div
@@ -754,153 +708,148 @@ useEffect(() => {
           </div>
         </div>
 
-
-
-
-{/* MEET OUR TEAM SECTION */}
-<section id="team" className="relative z-10 bg-[#F4F6F9] py-16 md:py-20">
-  <div className="mx-auto max-w-5xl px-6 sm:px-10 lg:px-14">
-
-    {/* HEADING */}
-    <div className="mb-12 text-center">
-      <span className="text-xs font-bold uppercase tracking-[3px] text-[#D9A441]">
-        The People Behind Virsaa
-      </span>
-
-      <h2 className="mt-2 font-serif text-3xl font-bold text-[#102D50] md:text-4xl">
-        Meet Our Team
-      </h2>
-
-      <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#D9A441]"></div>
-
-      <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#26364A]/75 md:text-base">
-        Meet the dedicated professionals who bring expertise,
-        commitment and passion to your real estate journey.
-      </p>
-    </div>
-
-    {/* TEAM CARDS GRID */}
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {teamMembers.map((member, index) => (
-        <div
-          key={index}
-          className="group flex flex-col justify-between rounded-sm border border-[#E8EDF4] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#D9A441] hover:shadow-lg"
+        {/* MEET OUR TEAM SECTION */}
+        <section
+          id="team"
+          className="relative z-10 bg-[#F4F6F9] py-16 md:py-20"
         >
-          {/* TOP AREA: PORTRAIT IMAGE + RIGHT ACCENT */}
-          <div className="flex items-start gap-4">
-            <div className="h-[190px] w-[62%] shrink-0 overflow-hidden rounded-sm bg-[#E8EDF4]">
-              <img
-                src={member.image}
-                alt={member.name}
-                className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                loading="lazy"
-              />
+          <div className="mx-auto max-w-5xl px-6 sm:px-10 lg:px-14">
+            {/* HEADING */}
+            <div className="mb-12 text-center">
+              <span className="text-xs font-bold uppercase tracking-[3px] text-[#D9A441]">
+                The People Behind Virsaa
+              </span>
+
+              <h2 className="mt-2 font-serif text-3xl font-bold text-[#102D50] md:text-4xl">
+                Meet Our Team
+              </h2>
+
+              <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#D9A441]"></div>
+
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#26364A]/75 md:text-base">
+                Meet the dedicated professionals who bring expertise, commitment
+                and passion to your real estate journey.
+              </p>
             </div>
 
-            <div className="flex-1 pt-2">
-              <div className="h-[2px] w-6 bg-[#D9A441]/70 transition-all duration-300 group-hover:w-12 group-hover:bg-[#D9A441]"></div>
+            {/* TEAM CARDS GRID */}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {teamMembers.map((member, index) => (
+                <div
+                  key={index}
+                  className="group flex flex-col justify-between rounded-sm border border-[#E8EDF4] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#D9A441] hover:shadow-lg"
+                >
+                  {/* TOP AREA: PORTRAIT IMAGE + RIGHT ACCENT */}
+                  <div className="flex items-start gap-4">
+                    <div className="h-[190px] w-[62%] shrink-0 overflow-hidden rounded-sm bg-[#E8EDF4]">
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
+                        loading="lazy"
+                      />
+                    </div>
+
+                    <div className="flex-1 pt-2">
+                      <div className="h-[2px] w-6 bg-[#D9A441]/70 transition-all duration-300 group-hover:w-12 group-hover:bg-[#D9A441]"></div>
+                    </div>
+                  </div>
+
+                  {/* BOTTOM DETAILS */}
+                  <div className="mt-4 pt-1">
+                    <h3 className="font-serif text-base font-bold text-[#102D50] transition group-hover:text-[#D9A441] md:text-lg">
+                      {member.name}
+                    </h3>
+
+                    <p className="mt-1 text-xs font-medium text-[#26364A]/80 md:text-sm">
+                      {member.role}
+                    </p>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
+        </section>
 
-          {/* BOTTOM DETAILS */}
-          <div className="mt-4 pt-1">
-            <h3 className="font-serif text-base font-bold text-[#102D50] transition group-hover:text-[#D9A441] md:text-lg">
-              {member.name}
-            </h3>
+        {/* TESTIMONIALS SECTION: 100% AUTO-CHANGING */}
+        <section
+          aria-label="What People Say About Us"
+          style={{
+            backgroundImage: `url("${SECOND_TESTIMONIAL_BG}")`,
+          }}
+          className="relative z-10 flex min-h-[540px] w-full items-center overflow-hidden bg-[#102D50] bg-cover bg-fixed bg-center py-20 text-white md:min-h-[600px]"
+        >
+          {/* DARK OVERLAY */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(16, 45, 80, 0.78) 0%, rgba(16, 45, 80, 0.62) 55%, rgba(16, 45, 80, 0.50) 100%)",
+            }}
+          ></div>
 
-            <p className="mt-1 text-xs font-medium text-[#26364A]/80 md:text-sm">
-              {member.role}
+          {/* LEFT ARROW */}
+          <button
+            type="button"
+            onClick={handlePrevTestimonial}
+            aria-label="Previous testimonial"
+            className="group absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:left-7"
+          >
+            <ChevronLeft className="h-6 w-6 transition-transform group-hover:-translate-x-0.5" />
+          </button>
+
+          {/* RIGHT ARROW */}
+          <button
+            type="button"
+            onClick={handleNextTestimonial}
+            aria-label="Next testimonial"
+            className="group absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:right-7"
+          >
+            <ChevronRight className="h-6 w-6 transition-transform group-hover:translate-x-0.5" />
+          </button>
+
+          {/* AUTO-CHANGING CONTENT */}
+          <div className="relative z-10 mx-auto w-full max-w-4xl px-14 text-center md:px-16">
+            <h2 className="font-serif text-3xl font-semibold tracking-wide text-white md:text-4xl">
+              What People Say About Us
+            </h2>
+
+            {/* QUOTE BADGE */}
+            <div className="mx-auto mt-6 flex h-10 w-10 items-center justify-center rounded-full bg-[#D9A441] text-lg font-bold text-[#102D50] shadow-md">
+              ”
+            </div>
+
+            {/* REVIEW TEXT */}
+            <p
+              key={activeTestimonial}
+              className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-white/95 sm:text-base md:text-[17px] md:leading-8"
+            >
+              {testimonials[activeTestimonial].quote}
             </p>
+
+            {/* AUTHOR */}
+            <p className="mt-6 text-sm font-semibold tracking-wide text-[#E6B95C] md:text-base">
+              {testimonials[activeTestimonial].author}
+            </p>
+
+            {/* DOTS */}
+            <div className="mt-7 flex items-center justify-center gap-2.5">
+              {testimonials.map((item, idx) => (
+                <button
+                  key={item.author}
+                  type="button"
+                  onClick={() => setActiveTestimonial(idx)}
+                  aria-label={`Go to testimonial ${idx + 1}`}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
+                    idx === activeTestimonial
+                      ? "w-6 bg-[#D9A441]"
+                      : "w-2.5 border border-white/70 bg-transparent hover:border-[#D9A441]"
+                  }`}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
-    </div>
-
-  </div>
-</section>
-
-
-{/* TESTIMONIALS SECTION: 100% AUTO-CHANGING */}
-<section
-  aria-label="What People Say About Us"
-  style={{
-    backgroundImage: `url("${SECOND_TESTIMONIAL_BG}")`,
-  }}
-  className="relative z-10 flex min-h-[540px] w-full items-center overflow-hidden bg-[#102D50] bg-cover bg-fixed bg-center py-20 text-white md:min-h-[600px]"
->
-  {/* DARK OVERLAY */}
-  <div
-    className="pointer-events-none absolute inset-0"
-    style={{
-      background:
-        "linear-gradient(90deg, rgba(16, 45, 80, 0.78) 0%, rgba(16, 45, 80, 0.62) 55%, rgba(16, 45, 80, 0.50) 100%)",
-    }}
-  ></div>
-
-  {/* LEFT ARROW */}
-  <button
-    type="button"
-    onClick={handlePrevTestimonial}
-    aria-label="Previous testimonial"
-    className="group absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:left-7"
-  >
-    <ChevronLeft className="h-6 w-6 transition-transform group-hover:-translate-x-0.5" />
-  </button>
-
-  {/* RIGHT ARROW */}
-  <button
-    type="button"
-    onClick={handleNextTestimonial}
-    aria-label="Next testimonial"
-    className="group absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:right-7"
-  >
-    <ChevronRight className="h-6 w-6 transition-transform group-hover:translate-x-0.5" />
-  </button>
-
-  {/* AUTO-CHANGING CONTENT */}
-  <div className="relative z-10 mx-auto w-full max-w-4xl px-14 text-center md:px-16">
-    <h2 className="font-serif text-3xl font-semibold tracking-wide text-white md:text-4xl">
-      What People Say About Us
-    </h2>
-
-    {/* QUOTE BADGE */}
-    <div className="mx-auto mt-6 flex h-10 w-10 items-center justify-center rounded-full bg-[#D9A441] text-lg font-bold text-[#102D50] shadow-md">
-      ”
-    </div>
-
-    {/* REVIEW TEXT */}
-    <p
-      key={activeTestimonial}
-      className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-white/95 sm:text-base md:text-[17px] md:leading-8"
-    >
-      {testimonials[activeTestimonial].quote}
-    </p>
-
-    {/* AUTHOR */}
-    <p className="mt-6 text-sm font-semibold tracking-wide text-[#E6B95C] md:text-base">
-      {testimonials[activeTestimonial].author}
-    </p>
-
-    {/* DOTS */}
-    <div className="mt-7 flex items-center justify-center gap-2.5">
-      {testimonials.map((item, idx) => (
-        <button
-          key={item.author}
-          type="button"
-          onClick={() => setActiveTestimonial(idx)}
-          aria-label={`Go to testimonial ${idx + 1}`}
-          className={`h-2.5 rounded-full transition-all duration-300 ${
-            idx === activeTestimonial
-              ? "w-6 bg-[#D9A441]"
-              : "w-2.5 border border-white/70 bg-transparent hover:border-[#D9A441]"
-          }`}
-        />
-      ))}
-    </div>
-  </div>
-</section>
-
-
+        </section>
       </main>
 
       <Footer />
