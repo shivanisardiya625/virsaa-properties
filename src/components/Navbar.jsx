@@ -1,29 +1,20 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-  FaYoutube,
-  FaTwitter,
-} from "react-icons/fa";
+import { FaFacebookF, FaInstagram } from "react-icons/fa";
 
 const navItems = [
-  { label: "HOME", type: "route", to: "/" },
-  { label: "SERVICES", type: "anchor", to: "/#experts" },
-  { label: "ABOUT US", type: "anchor", to: "/#about" },
-  { label: "OUR TEAM", type: "anchor", to: "/#team" },
-  { label: "CONTACT US", type: "anchor", to: "/#contact" },
-  { label: "BLOGS", type: "route", to: "/blogs" },
+  { label: "HOME", to: "/" },
+  { label: "ABOUT US", to: "/about" },
+  { label: "SERVICES", to: "/services" },
+  { label: "OUR TEAM", to: "/team" },
+  { label: "BLOGS", to: "/blogs" },
+  { label: "CONTACT US", to: "/contact" },
 ];
 
 const socialLinks = [
   { name: "Facebook", href: "#facebook", Icon: FaFacebookF },
   { name: "Instagram", href: "#instagram", Icon: FaInstagram },
-  { name: "LinkedIn", href: "#linkedin", Icon: FaLinkedinIn },
-  { name: "YouTube", href: "#youtube", Icon: FaYoutube },
-  { name: "Twitter", href: "#twitter", Icon: FaTwitter },
 ];
 
 export default function Navbar() {
@@ -62,77 +53,62 @@ export default function Navbar() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 left-0 right-0 z-40 font-sans transition-all duration-300 ${
         isTransparent
           ? "bg-transparent py-5"
-          : "border-b border-[#102D50]/10 bg-white/95 py-3.5 shadow-sm backdrop-blur-md"
+          : "border-b border-stone-200/80 bg-white/95 py-3.5 shadow-sm backdrop-blur-md"
       }`}
     >
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
-       {/* LEFT: VIRSAA LOGO (Slightly larger size) */}
-<Link to="/" className="flex shrink-0 items-center">
-  <img
-    src="/virsaa-logo.png"
-    alt="Virsaa Properties"
-    className="h-16 w-auto max-w-[260px] object-contain transition-all duration-300 sm:h-20 sm:max-w-[320px] md:h-[84px]"
-  />
-</Link>
+      <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* LEFT: VIRSAA LOGO */}
+        <Link to="/" className="flex shrink-0 items-center">
+          <img
+            src="/virsaa-logo.png"
+            alt="Virsaa Properties"
+            className="h-16 w-auto max-w-[260px] object-contain transition-all duration-300 sm:h-20 sm:max-w-[320px] md:h-[84px]"
+          />
+        </Link>
 
-        {/* RIGHT SIDE: NAV LINKS + RIGHT SIDE SOCIAL ICONS */}
-        <div className="ml-auto hidden items-center gap-6 lg:flex">
-          <nav className="flex items-center gap-6 xl:gap-7">
-            {navItems.map((item) =>
-              item.type === "route" ? (
-                <NavLink
-                  key={item.label}
-                  to={item.to}
-                  end={item.to === "/"}
-                  className={({ isActive }) =>
-                    `relative text-xs font-semibold uppercase tracking-[1.4px] transition-colors duration-200 ${
-                      isActive
-                        ? "text-[#D9A441]"
-                        : isTransparent
-                        ? "text-white hover:text-[#D9A441]"
-                        : "text-[#102D50] hover:text-[#D9A441]"
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      {item.label}
-                      {isActive && (
-                        <span className="absolute -bottom-1.5 left-0 h-[2px] w-full bg-[#D9A441]" />
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              ) : (
-                <a
-                  key={item.label}
-                  href={item.to}
-                  onClick={(e) => handleAnchorClick(e, item.to)}
-                  className={`text-xs font-semibold uppercase tracking-[1.4px] transition-colors duration-200 ${
-                    isTransparent
-                      ? "text-white hover:text-[#D9A441]"
-                      : "text-[#102D50] hover:text-[#D9A441]"
-                  }`}
-                >
-                  {item.label}
-                </a>
-              )
-            )}
+        {/* RIGHT SIDE: NAV LINKS + SOCIAL ICONS + TALK TO CONSULTANT BUTTON */}
+        <div className="ml-auto hidden items-center gap-4 lg:flex xl:gap-5">
+          <nav className="flex items-center gap-4 xl:gap-6">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.to === "/"}
+                className={({ isActive }) =>
+                  `relative whitespace-nowrap text-xs font-semibold uppercase tracking-[1.4px] transition-colors duration-200 ${
+                    isActive
+                      ? "font-bold text-[#EA580C]"
+                      : isTransparent
+                      ? "text-white hover:text-[#F97316]"
+                      : "text-[#1C1917] hover:text-[#EA580C]"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {item.label}
+                    {isActive && (
+                      <span className="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-[#EA580C]" />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
           </nav>
 
           {/* DIVIDER BETWEEN LINKS AND ICONS */}
           <span
             aria-hidden="true"
             className={`h-4 w-[1px] transition-colors duration-300 ${
-              isTransparent ? "bg-white/40" : "bg-[#102D50]/25"
+              isTransparent ? "bg-white/40" : "bg-stone-300"
             }`}
           />
 
-          {/* SOCIAL MEDIA ICONS ON THE RIGHT OF LINKS */}
-          <div className="flex items-center gap-3.5">
+          {/* SOCIAL MEDIA ICONS */}
+          <div className="flex items-center gap-2.5">
             {socialLinks.map(({ name, href, Icon }) => (
               <a
                 key={name}
@@ -140,14 +116,33 @@ export default function Navbar() {
                 aria-label={name}
                 className={`text-sm transition-colors duration-200 ${
                   isTransparent
-                    ? "text-white hover:text-[#D9A441]"
-                    : "text-[#102D50] hover:text-[#D9A441]"
+                    ? "text-white hover:text-[#F97316]"
+                    : "text-[#1C1917] hover:text-[#EA580C]"
                 }`}
               >
                 <Icon />
               </a>
             ))}
           </div>
+
+          {/* UNIQUE ROUNDED TALK TO CONSULTANT BUTTON */}
+          <Link
+            to="/contact"
+            onClick={(e) => handleAnchorClick(e, "/#contact")}
+            className={`group inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[1.2px] transition-all duration-300 active:scale-[0.98] ${
+              isTransparent
+                ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white shadow-md shadow-orange-600/30 ring-1 ring-white/30 hover:from-[#EA580C] hover:to-[#C2410C] hover:shadow-lg hover:shadow-orange-600/40"
+                : "bg-gradient-to-r from-[#EA580C] to-[#C2410C] text-white shadow-sm shadow-orange-500/20 ring-1 ring-orange-700/15 hover:from-[#F97316] hover:to-[#EA580C] hover:shadow-md hover:shadow-orange-500/30"
+            }`}
+          >
+            <span>Talk to Consultant</span>
+            <span
+              aria-hidden="true"
+              className="text-sm leading-none transition-transform duration-300 group-hover:translate-x-0.5"
+            >
+              →
+            </span>
+          </Link>
         </div>
 
         {/* MOBILE MENU BUTTON */}
@@ -157,8 +152,8 @@ export default function Navbar() {
           aria-label="Toggle navigation menu"
           className={`inline-flex h-10 w-10 items-center justify-center rounded-sm border transition lg:hidden ${
             isTransparent
-              ? "border-white/35 bg-white/10 text-white hover:border-[#D9A441] hover:text-[#D9A441]"
-              : "border-[#102D50]/20 bg-white text-[#102D50] hover:border-[#D9A441] hover:text-[#D9A441]"
+              ? "border-white/35 bg-white/10 text-white hover:border-[#F97316] hover:text-[#F97316]"
+              : "border-stone-300 bg-white text-[#1C1917] hover:border-[#EA580C] hover:text-[#EA580C]"
           }`}
         >
           {mobileOpen ? <X size={20} /> : <Menu size={20} />}
@@ -167,49 +162,64 @@ export default function Navbar() {
 
       {/* MOBILE DRAWER */}
       {mobileOpen && (
-        <div className="border-t border-[#102D50]/10 bg-white px-6 py-6 shadow-xl lg:hidden">
+        <div className="border-t border-stone-200 bg-white px-6 py-6 shadow-xl lg:hidden">
           <nav className="flex flex-col space-y-4">
-            {navItems.map((item) =>
-              item.type === "route" ? (
-                <NavLink
-                  key={item.label}
-                  to={item.to}
-                  end={item.to === "/"}
-                  onClick={() => setMobileOpen(false)}
-                  className={({ isActive }) =>
-                    `text-xs font-semibold uppercase tracking-[1.4px] transition ${
-                      isActive
-                        ? "text-[#D9A441]"
-                        : "text-[#102D50] hover:text-[#D9A441]"
-                    }`
-                  }
-                >
-                  {item.label}
-                </NavLink>
-              ) : (
-                <a
-                  key={item.label}
-                  href={item.to}
-                  onClick={(e) => handleAnchorClick(e, item.to)}
-                  className="text-xs font-semibold uppercase tracking-[1.4px] text-[#102D50] transition hover:text-[#D9A441]"
-                >
-                  {item.label}
-                </a>
-              )
-            )}
+            {navItems.map((item) => (
+              <NavLink
+                key={item.label}
+                to={item.to}
+                end={item.to === "/"}
+                onClick={() => setMobileOpen(false)}
+                className={({ isActive }) =>
+                  `inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[1.4px] transition ${
+                    isActive
+                      ? "font-bold text-[#EA580C]"
+                      : "text-[#1C1917] hover:text-[#EA580C]"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
+                    )}
+                    <span>{item.label}</span>
+                  </>
+                )}
+              </NavLink>
+            ))}
 
-            {/* MOBILE SOCIAL ICONS */}
-            <div className="flex items-center gap-3 border-t border-[#102D50]/10 pt-4">
-              {socialLinks.map(({ name, href, Icon }) => (
-                <a
-                  key={name}
-                  href={href}
-                  aria-label={name}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-[#102D50]/15 text-sm text-[#102D50] transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-white"
+            {/* MOBILE SOCIAL ICONS + TALK TO CONSULTANT */}
+            <div className="flex flex-col gap-4 border-t border-stone-200 pt-4">
+              <div className="flex items-center gap-3">
+                {socialLinks.map(({ name, href, Icon }) => (
+                  <a
+                    key={name}
+                    href={href}
+                    aria-label={name}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-stone-300 text-sm text-[#1C1917] transition hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
+                  >
+                    <Icon />
+                  </a>
+                ))}
+              </div>
+
+              <Link
+                to="/contact"
+                onClick={(e) => {
+                  handleAnchorClick(e, "/#contact");
+                  setMobileOpen(false);
+                }}
+                className="group inline-flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-5 py-3 text-xs font-bold uppercase tracking-[1.2px] text-white shadow-md shadow-orange-500/20 transition-all duration-300 hover:from-[#F97316] hover:to-[#EA580C] active:scale-[0.99]"
+              >
+                <span>Talk to Consultant</span>
+                <span
+                  aria-hidden="true"
+                  className="text-sm leading-none transition-transform duration-300 group-hover:translate-x-0.5"
                 >
-                  <Icon />
-                </a>
-              ))}
+                  →
+                </span>
+              </Link>
             </div>
           </nav>
         </div>

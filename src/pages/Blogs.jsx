@@ -1,381 +1,549 @@
-import React, { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, X, Calendar, Clock } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Calendar,
+  Clock,
+  Search,
+  Sparkles,
+  X,
+  CheckCircle2,
+} from "lucide-react";
+
+const HERO_IMG =
+  "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=2000&q=85";
 
 const categories = [
-  "All Posts",
-  "Neighbourhood Guides",
-  "Lifestyle",
-  "Property Guides",
-  "Real Estate Insights",
+  "All",
+  "Buying Guides",
+  "Plots & Villas",
+  "Commercial",
+  "Legal & RERA",
 ];
 
 const blogPosts = [
   {
-    id: 1,
-    category: "Property Guides",
-    date: "Nov 14",
-    readTime: "4 min read",
-    title: "How to Sell Property When You Have a Mortgage or Tenant",
-    excerpt:
-      "You can sell property while you're still paying off a mortgage or while a tenant is occupying the unit. Here is the step-by-step legal and financial process...",
-    content:
-      "Selling a property with an active mortgage or existing lease requires clear coordination between buyer, seller, bank, and tenant. Start by requesting a liability letter from your lender, reviewing notice period clauses in the tenancy contract, and aligning handover dates so both parties close smoothly without penalties.",
-    image:
-      "https://images.unsplash.com/photo-1560520653-9e0e4c89eb11?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    id: 2,
-    category: "Property Guides",
-    date: "Nov 11",
-    readTime: "4 min read",
-    title: "Off-Plan Payment Plans: From Booking to Handover",
-    excerpt:
-      "See how off-plan payment plans work, what 40/60 and 80/20 structures mean for your cash flow, and how milestone-linked installments protect buyers...",
-    content:
-      "Off-plan developments allow buyers to spread payments across construction milestones rather than paying everything upfront. In a 40/60 plan, 40% is paid during construction and 60% upon handover—helping investors manage liquidity while capturing early-stage capital appreciation.",
-    image:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    id: 3,
-    category: "Real Estate Insights",
-    date: "Nov 2",
+    id: "buying-residential-plot-checklist",
+    title: "Essential Checklist Before Buying A Residential Plot",
+    category: "Plots & Villas",
+    date: "Nov 18, 2026",
     readTime: "5 min read",
-    title: "Real Estate Transactions Reach Record Highs in Q3 2026: What Comes Next?",
-    excerpt:
-      "Residential and commercial property transactions hit new quarterly milestones in Q3 2026. Discover rental yields, top-performing corridors, and buyer trends...",
-    content:
-      "Strong end-user demand, infrastructure upgrades, and sustained investor confidence drove record transaction volumes in Q3 2026. Mid-luxury apartments and gated villa communities led absorption rates, with rental yields remaining steady across prime transit-connected hubs.",
+    author: "Virsaa Advisory Desk",
+    featured: true,
     image:
-      "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1400&q=85",
+    excerpt:
+      "Key ground checks on road width, land use zoning, frontage, and clear title before you commit to a residential plot.",
+    paragraphs: [
+      "Buying a residential plot gives you freedom to design a home around your family's lifestyle, yet ground-level verification matters far more than brochure claims. Start by checking road access width, entry/exit turning radius, and whether the approach road is officially recorded.",
+      "Next, verify permitted land use and local development approvals so there are no surprises when you plan construction later. Inspect drainage slope, nearby utility lines, and surrounding occupancy to judge how livable the pocket is today versus three to five years ahead.",
+      "Finally, compare total all-in cost—including development charges, registry expenses, and maintenance terms—before signing an agreement. A calm, structured checklist protects both your budget and your peace of mind.",
+    ],
+    takeaways: [
+      "Confirm approach road width, connectivity, and surrounding habitability",
+      "Verify land-use approvals, layout permissions, and title chain clarity",
+      "Calculate total all-in cost beyond base per-sq.-ft. rate",
+    ],
   },
   {
-    id: 4,
-    category: "Neighbourhood Guides",
-    date: "Oct 26",
+    id: "rera-documentation-clarity-guide",
+    title: "Understanding RERA & Property Paperwork Without Confusion",
+    category: "Legal & RERA",
+    date: "Nov 05, 2026",
     readTime: "6 min read",
-    title: "Top Emerging Residential Neighbourhoods for Families in 2026",
-    excerpt:
-      "Explore master-planned communities offering green parks, reputable schools, quick highway connectivity, and strong long-term resale value...",
-    content:
-      "Modern homebuyers prioritize walkability, green open spaces, and proximity to schools and healthcare. Master-planned suburban corridors are seeing faster price appreciation because they combine peaceful living with seamless arterial road access.",
+    author: "Legal & Ops Team",
+    featured: false,
     image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=1200&q=80",
+    excerpt:
+      "A practical walkthrough of key registration details, approval stages, and payment milestones every buyer should review.",
+    paragraphs: [
+      "Real estate terminology can feel overwhelming for first-time buyers and investors alike. Breaking paperwork into clear stages—pre-booking checks, agreement terms, and possession/handover milestones—makes every step much easier to track.",
+      "Always cross-check project registration details, approved layout plans, and promised amenities in writing rather than relying solely on verbal assurances.",
+      "Working with an advisor who maintains a clean document checklist helps you ask the right questions early and avoid last-minute delays.",
+    ],
+    takeaways: [
+      "Keep all promised specifications and milestones documented",
+      "Review payment schedules against actual construction or development stages",
+      "Keep a single organized folder of approvals, receipts, and agreements",
+    ],
   },
   {
-    id: 5,
-    category: "Lifestyle",
-    date: "Oct 19",
-    readTime: "3 min read",
-    title: "Smart Home Upgrades That Instantly Boost Property Appeal",
-    excerpt:
-      "From automated climate control to keyless entry and energy-efficient lighting, discover simple upgrades tenants and buyers actively look for...",
-    content:
-      "Integrated smart thermostats, video doorbells, and automated blinds not only elevate everyday comfort but also lower utility bills—making your property stand out immediately during viewings and rental listings.",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    id: 6,
-    category: "Real Estate Insights",
-    date: "Oct 12",
+    id: "evaluating-commercial-spaces",
+    title: "How To Evaluate A Commercial Space For Long-Term Value",
+    category: "Commercial",
+    date: "Oct 22, 2026",
     readTime: "5 min read",
-    title: "Ready-to-Move vs. Under-Construction: Which Suits Your Goals?",
-    excerpt:
-      "Compare immediate rental income against lower entry prices and flexible payment schedules to decide which strategy matches your timeline...",
-    content:
-      "Ready properties generate immediate rental cash flow and eliminate construction wait times, whereas under-construction projects offer lower entry prices and customizable payment plans. Your ideal choice depends on whether you prioritize immediate yield or medium-term capital growth.",
+    author: "Commercial Advisory",
+    featured: false,
     image:
-      "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80",
+    excerpt:
+      "Look beyond glossy facades: examine visibility, parking ease, tenant profile, and realistic rental demand.",
+    paragraphs: [
+      "A strong commercial property succeeds on practical usability. For retail spaces, visibility from main movement corridors, convenient customer parking, and frontage proportion play a major role in tenant attraction.",
+      "For office or mixed-use spaces, evaluate lift capacity, common area upkeep, power backup, and nearby residential catchment that supports daily business activity.",
+      "Instead of chasing unrealistic return promises, focus on sound location fundamentals and steady long-term demand.",
+    ],
+    takeaways: [
+      "Assess frontage visibility, access convenience, and parking availability",
+      "Review maintenance structure and common facility readiness",
+      "Focus on sustainable location demand rather than short-term hype",
+    ],
   },
   {
-    id: 7,
-    category: "Neighbourhood Guides",
-    date: "Oct 4",
+    id: "smart-site-visit-guide",
+    title: "How To Get The Most Out Of Every Property Site Visit",
+    category: "Buying Guides",
+    date: "Oct 09, 2026",
     readTime: "4 min read",
-    title: "Waterfront & Skyline Living: What Buyers Should Check Before Booking",
-    excerpt:
-      "High-rise views come with unique maintenance, service charge, and orientation factors. Use this checklist before finalizing your apartment...",
-    content:
-      "Before purchasing a high-floor or waterfront residence, evaluate sun orientation, balcony wind exposure, annual service charges per square foot, and elevator-to-unit ratios to ensure long-term comfort and net ROI.",
+    author: "Virsaa Advisory Desk",
+    featured: false,
     image:
-      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80",
+    excerpt:
+      "Practical tips on timing your visit, observing the neighbourhood, and taking quick notes for side-by-side comparison.",
+    paragraphs: [
+      "Visiting too many properties in a single day often blurs details together. Limit your shortlist to three or four well-matched options and visit them at realistic hours when traffic and daily activity are visible.",
+      "Pay attention to sunlight, ventilation, street noise, approach roads, and distance to schools, markets, and healthcare.",
+      "Jot down two quick pros and one concern right after each visit so your final decision stays clear and objective.",
+    ],
+    takeaways: [
+      "Shortlist focused options and inspect at realistic times of day",
+      "Observe commute routes, street lighting, and daily conveniences",
+      "Record immediate impressions after every walkthrough",
+    ],
   },
   {
-    id: 8,
-    category: "Lifestyle",
-    date: "Sep 27",
-    readTime: "4 min read",
-    title: "Designing a Calm, Clutter-Free Modern Home Interior",
-    excerpt:
-      "Warm neutral palettes, natural textures, and layered lighting can transform any apartment into a serene sanctuary...",
-    content:
-      "Minimalist architectural lines paired with warm wood tones, linen fabrics, and concealed storage create spacious, timeless interiors that appeal to both homeowners and premium tenants.",
-    image:
-      "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=85",
-  },
-  {
-    id: 9,
-    category: "Property Guides",
-    date: "Sep 18",
+    id: "villa-vs-apartment-living",
+    title: "Independent Villa Or Apartment: Choosing What Fits Your Family",
+    category: "Plots & Villas",
+    date: "Sep 26, 2026",
     readTime: "5 min read",
-    title: "First-Time Homebuyer Checklist: Documents, Fees & Registration",
-    excerpt:
-      "Avoid last-minute surprises with a complete breakdown of down payments, registration charges, valuation fees, and handover inspections...",
-    content:
-      "Beyond the property price, buyers should budget 6% to 8% for registration fees, trustee charges, mortgage processing, and initial utility deposits. Conducting a professional snagging inspection prior to final handover ensures every finish meets developer standards.",
+    author: "Residential Team",
+    featured: false,
     image:
-      "https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80",
+    excerpt:
+      "Compare privacy, maintenance responsibility, security, and lifestyle fit to choose the right home format.",
+    paragraphs: [
+      "Choosing between an independent villa or floor and a community apartment depends heavily on how your family prefers to live and manage upkeep.",
+      "Independent homes offer privacy, open outdoor space, and customization flexibility, while apartments often provide shared amenities, managed security, and simpler day-to-day upkeep.",
+      "Match your choice with your current family stage, maintenance comfort, and long-term stay horizon.",
+    ],
+    takeaways: [
+      "Weigh privacy and customization against shared amenities and upkeep",
+      "Factor in monthly maintenance and long-term family needs",
+      "Pick the format that aligns with your daily routine",
+    ],
   },
 ];
 
-const POSTS_PER_PAGE = 3;
+export default function Blogs() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activePost, setActivePost] = useState(null);
 
-function Blogs() {
-  const [selectedCategory, setSelectedCategory] = useState("All Posts");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [selectedPost, setSelectedPost] = useState(null);
+  const featuredPost =
+    blogPosts.find((post) => post.featured) || blogPosts[0];
 
-  const filteredPosts =
-    selectedCategory === "All Posts"
-      ? blogPosts
-      : blogPosts.filter((post) => post.category === selectedCategory);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredPosts.length / POSTS_PER_PAGE)
-  );
-
-  const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-  const visiblePosts = filteredPosts.slice(
-    startIndex,
-    startIndex + POSTS_PER_PAGE
-  );
-
-  useEffect(() => {
-    if (!selectedPost) return;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setSelectedPost(null);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [selectedPost]);
-
-  const handleCategoryChange = (category) => {
-    setSelectedCategory(category);
-    setCurrentPage(1);
-  };
-
-  const handlePageChange = (page) => {
-    if (page < 1 || page > totalPages) return;
-    setCurrentPage(page);
-    document
-      .getElementById("blogs")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const filteredPosts = useMemo(() => {
+    return blogPosts.filter((post) => {
+      const matchesCategory =
+        selectedCategory === "All" || post.category === selectedCategory;
+      const q = searchQuery.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        post.title.toLowerCase().includes(q) ||
+        post.excerpt.toLowerCase().includes(q) ||
+        post.category.toLowerCase().includes(q);
+      return matchesCategory && matchesSearch;
+    });
+  }, [selectedCategory, searchQuery]);
 
   return (
     <>
       <Navbar />
 
-     <section
-  id="blogs"
-  className="relative z-10 min-h-screen bg-white pb-14 pt-28 sm:pb-20 sm:pt-32 lg:pb-24 lg:pt-36"
->
-        <div className="mx-auto max-w-6xl px-4 sm:px-8 lg:px-10">
-          {/* CATEGORY FILTER BAR */}
-          <div className="flex flex-nowrap items-center gap-x-8 overflow-x-auto border-b border-gray-200 pb-4 sm:flex-wrap sm:gap-x-7 sm:gap-y-3 sm:overflow-x-visible sm:pb-5">
-            {categories.map((category) => {
-              const isActive = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => handleCategoryChange(category)}
-                  className={`relative shrink-0 pb-1 text-xs font-medium transition-colors duration-200 sm:text-sm ${
-                    isActive
-                      ? "font-semibold text-[#D9A441]"
-                      : "text-[#102D50]/75 hover:text-[#102D50]"
-                  }`}
-                >
-                  {category}
-                  {isActive && (
-                    <span className="absolute -bottom-[17px] left-0 h-[2px] w-full bg-[#D9A441] sm:-bottom-[21px]" />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+      <main className="mt-[68px] overflow-hidden bg-[#FAF8F4] font-sans text-[#1C1917] md:mt-[100px]">
+        {/* ================= HERO SECTION ================= */}
+        <section className="relative bg-[#1C1917] px-5 py-20 text-white md:px-10 lg:py-28">
+          <img
+            src={HERO_IMG}
+            alt="Virsaa Properties Insights & Blogs"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-55"
+          />
 
-          {/* ACTIVE CATEGORY HEADING */}
-          <div className="mb-7 mt-8 flex flex-col gap-2 sm:mb-8 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h2 className="font-serif text-2xl font-bold text-[#102D50] sm:text-3xl md:text-4xl">
-                {selectedCategory}
-              </h2>
-              <div className="mt-2.5 h-1 w-14 rounded-full bg-[#D9A441]" />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(28, 25, 23, 0.84) 0%, rgba(28, 25, 23, 0.56) 55%, rgba(234, 88, 12, 0.24) 100%)",
+            }}
+          />
+
+          <div className="pointer-events-none absolute -right-20 -top-20 h-80 w-80 rounded-full border-[50px] border-[#F97316]/15" />
+
+          <div className="relative z-10 mx-auto max-w-7xl">
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-4 py-1.5 backdrop-blur-sm">
+              <Sparkles size={14} className="text-[#F97316]" />
+              <span className="text-xs font-semibold uppercase tracking-[2.5px] text-[#FDBA74]">
+                Insights &amp; Guides
+              </span>
             </div>
 
-            <span className="text-xs font-medium text-gray-500">
-              Showing {visiblePosts.length} of {filteredPosts.length} articles
-            </span>
+            <div className="mt-8 grid items-end gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <h1 className="text-4xl font-semibold leading-[1.12] sm:text-5xl md:text-7xl">
+                  Practical Real Estate{" "}
+                  <span className="italic text-[#F97316]">Stories</span> &amp;
+                  Guides.
+                </h1>
+              </div>
+
+              <div className="rounded-2xl border border-white/15 bg-[#1C1917]/65 p-6 backdrop-blur-md lg:col-span-5">
+                <p className="text-sm leading-7 text-stone-200 sm:text-base sm:leading-8">
+                  Clear, jargon-free notes on buying plots, evaluating
+                  commercial spaces, planning site visits, and understanding
+                  key paperwork.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePost(featuredPost)}
+                  className="mt-6 inline-flex items-center gap-2.5 border-b-2 border-[#F97316] pb-2 text-xs font-bold uppercase tracking-[1.8px] text-white transition hover:text-[#FDBA74]"
+                >
+                  <span>Read Featured Guide</span>
+                  <ArrowUpRight size={17} className="text-[#F97316]" />
+                </button>
+              </div>
+            </div>
           </div>
+        </section>
 
-          {/* BLOG CARDS GRID */}
-          <div className="grid grid-cols-1 gap-6 sm:gap-7 md:grid-cols-2 lg:grid-cols-3">
-            {visiblePosts.map((post) => (
-              <article
-                key={post.id}
-                onClick={() => setSelectedPost(post)}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-sm border border-gray-200 bg-white transition duration-300 hover:-translate-y-1.5 hover:border-[#D9A441] hover:shadow-xl"
-              >
-                {/* CARD IMAGE */}
-                <div className="relative h-48 w-full overflow-hidden bg-[#E8EDF4] sm:h-56 md:h-[225px]">
-                  <img
-                    src={post.image}
-                    alt={post.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                  <span className="absolute left-3 top-3 bg-[#102D50]/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#E6B95C] sm:text-[11px]">
-                    {post.category}
-                  </span>
-                </div>
+        {/* ================= FEATURED LEAD ARTICLE ================= */}
+        <section className="border-b border-stone-200/80 bg-white px-5 py-16 md:px-10 lg:py-20">
+          <div className="mx-auto max-w-7xl">
+            <div className="mb-8 flex items-center justify-between">
+              <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
+                Featured Article
+              </span>
+              <span className="text-xs font-semibold uppercase tracking-[1.5px] text-stone-400">
+                Editor&apos;s Pick
+              </span>
+            </div>
 
-                {/* CARD BODY */}
-                <div className="flex flex-1 flex-col p-5 sm:p-6">
-                  <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span>{post.date}</span>
-                    <span>•</span>
-                    <span>{post.readTime}</span>
-                  </div>
+            <article className="grid grid-cols-1 items-stretch overflow-hidden rounded-3xl border border-stone-200/90 bg-[#FAF8F4] shadow-[0_16px_42px_rgba(28,25,23,0.06)] lg:grid-cols-12">
+              <div className="relative min-h-[260px] sm:min-h-[340px] lg:col-span-7 lg:min-h-[420px]">
+                <img
+                  src={featuredPost.image}
+                  alt={featuredPost.title}
+                  className="h-full w-full object-cover object-center"
+                />
+                <span className="absolute left-5 top-5 rounded-full bg-[#1C1917]/85 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.6px] text-[#FDBA74] backdrop-blur-xs">
+                  {featuredPost.category}
+                </span>
+              </div>
 
-                  <h3 className="mt-2.5 font-serif text-lg font-bold leading-snug text-[#102D50] transition group-hover:text-[#D9A441] sm:mt-3 sm:text-xl">
-                    {post.title}
-                  </h3>
-
-                  <p className="mt-2.5 line-clamp-3 text-sm leading-6 text-gray-600 sm:mt-3">
-                    {post.excerpt}
-                  </p>
-
-                  <div className="mt-auto pt-5">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#102D50] transition group-hover:text-[#D9A441]">
-                      Read Article <span>→</span>
+              <div className="flex flex-col justify-between p-7 sm:p-10 lg:col-span-5">
+                <div>
+                  <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-stone-500">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Calendar size={14} className="text-[#EA580C]" />
+                      {featuredPost.date}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock size={14} className="text-[#EA580C]" />
+                      {featuredPost.readTime}
                     </span>
                   </div>
+
+                  <h2 className="mt-4 text-2xl font-bold leading-snug text-[#1C1917] sm:text-3xl">
+                    {featuredPost.title}
+                  </h2>
+
+                  <p className="mt-4 text-sm leading-7 text-stone-600 sm:text-base">
+                    {featuredPost.excerpt}
+                  </p>
                 </div>
-              </article>
-            ))}
+
+                <div className="mt-8 flex items-center justify-between border-t border-stone-200/80 pt-5">
+                  <button
+                    type="button"
+                    onClick={() => setActivePost(featuredPost)}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-3 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:bg-[#C2410C]"
+                  >
+                    <BookOpen size={15} />
+                    <span>Read Full Guide</span>
+                  </button>
+
+                  <span className="text-xs font-semibold text-stone-500">
+                    {featuredPost.author}
+                  </span>
+                </div>
+              </div>
+            </article>
           </div>
+        </section>
 
-          {/* PAGINATION */}
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-1.5 sm:mt-12 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              aria-label="Previous page"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ChevronLeft size={18} />
-            </button>
+        {/* ================= FILTER + ALL ARTICLES GRID ================= */}
+        <section className="px-5 py-16 md:px-10 lg:py-24">
+          <div className="mx-auto max-w-7xl">
+            {/* FILTER & SEARCH BAR */}
+            <div className="flex flex-col justify-between gap-6 border-b border-stone-200 pb-8 lg:flex-row lg:items-center">
+              <div className="flex flex-wrap items-center gap-2">
+                {categories.map((cat) => {
+                  const isActive = selectedCategory === cat;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[1.4px] transition ${
+                        isActive
+                          ? "bg-[#EA580C] text-white shadow-xs"
+                          : "border border-stone-300 bg-white text-stone-700 hover:border-[#EA580C] hover:text-[#EA580C]"
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  );
+                })}
+              </div>
 
-            {Array.from({ length: totalPages }, (_, index) => {
-              const page = index + 1;
-              const isCurrent = page === currentPage;
-              return (
+              <div className="relative w-full lg:w-72">
+                <Search
+                  size={16}
+                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
+                />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search topics or guides..."
+                  aria-label="Search blog articles"
+                  className="w-full rounded-full border border-stone-300 bg-white py-2.5 pl-10 pr-4 text-sm text-[#1C1917] placeholder:text-stone-400 focus:border-[#EA580C] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            {/* ARTICLES GRID */}
+            {filteredPosts.length === 0 ? (
+              <div className="mt-12 rounded-2xl border border-stone-200 bg-white p-10 text-center">
+                <p className="text-base font-bold text-[#1C1917]">
+                  No articles match your current filter.
+                </p>
+                <p className="mt-1 text-sm text-stone-500">
+                  Try clearing your search or switching to All categories.
+                </p>
                 <button
-                  key={page}
                   type="button"
-                  onClick={() => handlePageChange(page)}
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-sm font-semibold transition ${
-                    isCurrent
-                      ? "bg-[#102D50] text-[#D9A441]"
-                      : "text-[#102D50]/75 hover:bg-[#F4F6F9] hover:text-[#102D50]"
-                  }`}
+                  onClick={() => {
+                    setSelectedCategory("All");
+                    setSearchQuery("");
+                  }}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:bg-[#EA580C]"
                 >
-                  {page}
+                  Reset Filters
                 </button>
-              );
-            })}
+              </div>
+            ) : (
+              <div className="mt-12 grid grid-cols-1 items-stretch gap-7 md:grid-cols-2 lg:grid-cols-3">
+                {filteredPosts.map((post) => (
+                  <article
+                    key={post.id}
+                    className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_12px_32px_rgba(28,25,23,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-[0_18px_40px_rgba(234,88,12,0.10)]"
+                  >
+                    <div>
+                      <div className="relative h-52 w-full overflow-hidden bg-[#FFF7ED]">
+                        <img
+                          src={post.image}
+                          alt={post.title}
+                          className="h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+                          loading="lazy"
+                        />
+                        <span className="absolute left-4 top-4 rounded-full bg-[#1C1917]/85 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.4px] text-[#FDBA74] backdrop-blur-xs">
+                          {post.category}
+                        </span>
+                      </div>
 
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              aria-label="Next page"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm text-[#102D50] transition hover:bg-[#F4F6F9] disabled:cursor-not-allowed disabled:opacity-35"
-            >
-              <ChevronRight size={18} />
-            </button>
+                      <div className="p-6">
+                        <div className="flex items-center justify-between text-xs text-stone-500">
+                          <span>{post.date}</span>
+                          <span>{post.readTime}</span>
+                        </div>
+
+                        <h3 className="mt-3 text-xl font-bold leading-snug text-[#1C1917] transition-colors group-hover:text-[#EA580C]">
+                          {post.title}
+                        </h3>
+
+                        <p className="mt-2.5 text-sm leading-7 text-stone-600">
+                          {post.excerpt}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-stone-100 px-6 py-4">
+                      <button
+                        type="button"
+                        onClick={() => setActivePost(post)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[1.5px] text-[#EA580C] transition hover:text-[#1C1917]"
+                      >
+                        <span>Read Article</span>
+                        <ArrowUpRight size={15} />
+                      </button>
+
+                      <span className="text-xs text-stone-400">
+                        {post.author}
+                      </span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
-        </div>
+        </section>
 
-        {/* ARTICLE READER MODAL */}
-        {selectedPost && (
-          <div
-            onClick={() => setSelectedPost(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#102D50]/70 p-3 backdrop-blur-sm sm:p-6"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-sm bg-white shadow-2xl"
-            >
-              <button
-                type="button"
-                onClick={() => setSelectedPost(null)}
-                aria-label="Close article"
-                className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#102D50] text-white transition hover:bg-[#D9A441] hover:text-[#102D50] sm:right-4 sm:top-4"
-              >
-                <X size={18} />
-              </button>
-
-              <img
-                src={selectedPost.image}
-                alt={selectedPost.title}
-                className="h-48 w-full object-cover sm:h-64"
+        {/* ================= LAYERED BOTTOM CTA ================= */}
+        <section className="relative z-10 bg-[#FAF8F4] px-5 pb-16 pt-4 md:px-10 lg:pb-24">
+          <div className="mx-auto max-w-7xl">
+            <div className="relative overflow-hidden rounded-3xl border border-stone-800 bg-[#1C1917] px-6 py-12 text-white shadow-[0_24px_60px_rgba(28,25,23,0.16)] sm:px-10 md:py-16 lg:px-14">
+              <div
+                className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full blur-2xl"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(234, 88, 12, 0.28) 0%, rgba(28, 25, 23, 0) 70%)",
+                }}
               />
 
-              <div className="p-5 sm:p-8">
-                <span className="inline-block bg-[#102D50] px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#D9A441] sm:text-xs">
-                  {selectedPost.category}
-                </span>
-
-                <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-500">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar size={14} className="text-[#D9A441]" />
-                    {selectedPost.date}, 2026
+              <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
+                <div className="max-w-2xl">
+                  <span className="inline-flex items-center rounded-full border border-[#F97316]/40 bg-[#F97316]/15 px-4 py-1 text-xs font-bold uppercase tracking-[2.5px] text-[#FDBA74]">
+                    Have A Specific Property Question?
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock size={14} className="text-[#D9A441]" />
-                    {selectedPost.readTime}
-                  </span>
+                  <h2 className="mt-4 text-3xl font-bold leading-tight text-white sm:text-4xl">
+                    Turn Reading Into A{" "}
+                    <span className="italic text-[#F97316]">Confident</span>{" "}
+                    Decision.
+                  </h2>
+                  <p className="mt-3 text-sm leading-7 text-stone-300 sm:text-base">
+                    Connect with our advisory team for tailored guidance on plots,
+                    homes, or commercial investments.
+                  </p>
                 </div>
 
-                <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-[#102D50] sm:text-2xl md:text-3xl">
-                  {selectedPost.title}
-                </h3>
+                <Link
+                  to="/contact"
+                  className="inline-flex shrink-0 items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-7 py-4 text-xs font-bold uppercase tracking-[1.6px] text-white shadow-lg transition hover:from-[#F97316] hover:to-[#EA580C]"
+                >
+                  <span>Speak With An Advisor</span>
+                  <ArrowUpRight size={17} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
 
-                <div className="mt-4 h-1 w-14 rounded-full bg-[#D9A441]" />
+        {/* ================= ARTICLE READER MODAL ================= */}
+        {activePost && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activePost.title}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/75 p-4 backdrop-blur-xs"
+            onClick={() => setActivePost(null)}
+          >
+            <div
+              className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-stone-200 bg-white p-6 text-[#1C1917] shadow-2xl sm:p-8"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-start justify-between gap-4 border-b border-stone-100 pb-4">
+                <div>
+                  <span className="inline-block rounded-full bg-[#FFF7ED] px-3 py-1 text-[11px] font-bold uppercase tracking-[1.5px] text-[#EA580C] ring-1 ring-orange-200">
+                    {activePost.category}
+                  </span>
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-stone-500">
+                    <span>{activePost.date}</span>
+                    <span>•</span>
+                    <span>{activePost.readTime}</span>
+                    <span>•</span>
+                    <span>{activePost.author}</span>
+                  </div>
+                </div>
 
-                <p className="mt-5 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
-                  {selectedPost.excerpt}
-                </p>
+                <button
+                  type="button"
+                  onClick={() => setActivePost(null)}
+                  aria-label="Close article"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-stone-200 text-stone-600 transition hover:border-[#EA580C] hover:bg-[#FFF7ED] hover:text-[#EA580C]"
+                >
+                  <X size={18} />
+                </button>
+              </div>
 
-                <p className="mt-4 text-sm leading-7 text-gray-600 sm:text-base sm:leading-8">
-                  {selectedPost.content}
-                </p>
+              <h2 className="mt-5 text-2xl font-bold leading-snug text-[#1C1917] sm:text-3xl">
+                {activePost.title}
+              </h2>
+
+              <img
+                src={activePost.image}
+                alt={activePost.title}
+                className="mt-5 h-56 w-full rounded-2xl object-cover object-center sm:h-72"
+              />
+
+              <div className="mt-6 space-y-4 text-sm leading-7 text-stone-700 sm:text-base">
+                {activePost.paragraphs.map((para, idx) => (
+                  <p key={idx}>{para}</p>
+                ))}
+              </div>
+
+              {Array.isArray(activePost.takeaways) &&
+                activePost.takeaways.length > 0 && (
+                  <div className="mt-6 rounded-2xl border border-orange-200/80 bg-[#FFF7ED] p-5">
+                    <p className="text-xs font-bold uppercase tracking-[1.6px] text-[#EA580C]">
+                      Key Takeaways
+                    </p>
+                    <ul className="mt-3 space-y-2.5 text-sm text-[#1C1917]">
+                      {activePost.takeaways.map((point) => (
+                        <li key={point} className="flex items-start gap-2.5">
+                          <CheckCircle2
+                            size={16}
+                            className="mt-0.5 shrink-0 text-[#EA580C]"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
+                <Link
+                  to="/contact"
+                  onClick={() => setActivePost(null)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#EA580C] px-5 py-3 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:bg-[#C2410C]"
+                >
+                  <span>Book A Consultation</span>
+                  <ArrowUpRight size={15} />
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => setActivePost(null)}
+                  className="text-xs font-bold uppercase tracking-[1.4px] text-stone-500 transition hover:text-[#1C1917]"
+                >
+                  Close Reader
+                </button>
               </div>
             </div>
           </div>
         )}
-      </section>
+      </main>
 
       <Footer />
     </>
   );
 }
-
-export default Blogs;

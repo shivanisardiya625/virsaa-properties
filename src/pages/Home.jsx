@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import {
   ArrowRight,
-  Clock3,
-  Phone,
-  Mail,
-  MapPin,
   ChevronLeft,
   ChevronRight,
+  Star,
+  Quote,
+  ArrowUpRight,
+  Sparkles,
+  Building2,
+  ShieldCheck,
 } from "lucide-react";
 import Footer from "../components/Footer";
 
@@ -76,23 +79,27 @@ const teamMembers = [
 
 const SECOND_TESTIMONIAL_BG =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85";
+
 const testimonials = [
   {
     quote:
       "I had an exceptional experience working with VIRSAA PROPERTIES for my real estate investment. They provided insightful guidance on the best developers, prime locations, and profitable opportunities, ensuring I made a well-informed decision. Their professionalism and commitment to securing the best deal truly set them apart. I highly recommend them to anyone looking to invest in the real estate market!",
     author: "Raviraj M K",
+    role: "Property Investor",
     image: SECOND_TESTIMONIAL_BG,
   },
   {
     quote:
       "Finding a home that fits both lifestyle and long-term value can be overwhelming, but the team made the entire process effortless. From site visits to paperwork, every detail was handled with honesty, clarity, and prompt follow-ups.",
     author: "Ananya Sharma",
+    role: "Homebuyer",
     image: SECOND_TESTIMONIAL_BG,
   },
   {
     quote:
       "Transparent advice, zero pressure, and deep market knowledge. Whether you are buying your first apartment or planning a commercial investment, their guidance gives you complete confidence at every stage.",
     author: "Vikramaditya Nair",
+    role: "Commercial Client",
     image: SECOND_TESTIMONIAL_BG,
   },
 ];
@@ -107,7 +114,6 @@ function Home() {
       const rect = videoSlotRef.current.getBoundingClientRect();
       const windowHeight = window.innerHeight;
 
-      // Jab video slot screen ke andar aaye aur uska bottom screen ke neeche/top boundary tak ho
       const active = rect.top <= 0 && rect.bottom > windowHeight * 0.15;
       setIsVideoFixed(active);
     };
@@ -131,12 +137,6 @@ function Home() {
     );
   };
 
-  const handleNextTestimonial = () => {
-    setActiveTestimonial((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1,
-    );
-  };
-
   useEffect(() => {
     if (isTestimonialPaused) return;
     const timer = setInterval(() => {
@@ -147,11 +147,151 @@ function Home() {
     return () => clearInterval(timer);
   }, [isTestimonialPaused]);
 
+  const currentReview = testimonials[activeTestimonial];
+
+  const handleNextTestimonial = () => {
+    setActiveTestimonial((prev) =>
+      prev === testimonials.length - 1 ? 0 : prev + 1,
+    );
+  };
+
+  {
+    /* ================= ABOUT US SECTION ================= */
+  }
+
+  const aboutTabs = [
+    {
+      id: "story",
+      label: "Our Story",
+      heading: "Rooted In Trust, Guided By Local Insight.",
+      body: "Virsaa Properties was built with a simple belief: buying a home, plot, or commercial space should feel transparent, calm, and well-informed. We combine deep neighbourhood knowledge with honest advisory so every family and investor makes confident decisions.",
+    },
+    {
+      id: "approach",
+      label: "Our Approach",
+      heading: "Curated Options Over Endless Listings.",
+      body: "Instead of overwhelming you with mismatched properties, we listen carefully to your budget, location preference, and timeline—shortlisting only verified residential and commercial opportunities worth your time.",
+    },
+    {
+      id: "promise",
+      label: "Our Promise",
+      heading: "Clarity From First Visit To Final Handover.",
+      body: "From transparent price comparisons and guided site visits to RERA and documentation checkpoints, our team stands beside you at every milestone without high-pressure sales tactics.",
+    },
+  ];
+
+  const [selectedAboutTab, setSelectedAboutTab] = React.useState("story");
+  const activeAboutContent =
+    aboutTabs.find((tab) => tab.id === selectedAboutTab) || aboutTabs[0];
+
+  const highlights = [
+    { value: "450+", label: "Families & Investors Guided" },
+    { value: "100%", label: "Transparent Process" },
+    { value: "15+", label: "Prime Growth Corridors" },
+  ];
+
+  {
+    /* ================= SPLIT-SPOTLIGHT TESTIMONIALS SECTION ================= */
+  }
+
+  const fallbackReviews = [
+    {
+      author: "Aarti Pathania",
+      role: "Homebuyer • Residential Plot",
+      timeAgo: "4 months ago",
+      quote:
+        "Clear guidance, honest property details, and smooth support throughout our plot purchase.",
+      image: "",
+    },
+    {
+      author: "Sandeep Kumar",
+      role: "Investor • Commercial Space",
+      timeAgo: "6 months ago",
+      quote:
+        "Good service and quick resolution whenever we needed site visit or documentation clarity.",
+      image: "",
+    },
+    {
+      author: "Gautam Kohli",
+      role: "Villa Owner • Family Residence",
+      timeAgo: "9 months ago",
+      quote:
+        "Dependable team that understood our budget and family needs without any pressure.",
+      image: "",
+    },
+    {
+      author: "Simran Kaur",
+      role: "Buyer • Builder Floor",
+      timeAgo: "11 months ago",
+      quote:
+        "Transparent communication from the first call to final handover. Very trustworthy advisory.",
+      image: "",
+    },
+  ];
+
+  const reviewList =
+    Array.isArray(typeof testimonials !== "undefined" ? testimonials : null) &&
+    testimonials.length > 0
+      ? testimonials
+      : fallbackReviews;
+
+  const currentIdx =
+    typeof activeTestimonial === "number" &&
+    activeTestimonial >= 0 &&
+    activeTestimonial < reviewList.length
+      ? activeTestimonial
+      : 0;
+
+  const goPrev = () => {
+    if (typeof handlePrevTestimonial === "function") {
+      handlePrevTestimonial();
+    } else if (typeof setActiveTestimonial === "function") {
+      setActiveTestimonial((prev) =>
+        prev === 0 ? reviewList.length - 1 : prev - 1,
+      );
+    }
+  };
+
+  const goNext = () => {
+    if (typeof handleNextTestimonial === "function") {
+      handleNextTestimonial();
+    } else if (typeof setActiveTestimonial === "function") {
+      setActiveTestimonial((prev) =>
+        prev === reviewList.length - 1 ? 0 : prev + 1,
+      );
+    }
+  };
+
+  const selectReview = (idx) => {
+    if (typeof setActiveTestimonial === "function") {
+      setActiveTestimonial(idx);
+    }
+  };
+
+  const activeItem = reviewList[currentIdx] || fallbackReviews[0];
+
+  const getInitials = (name = "VP") =>
+    name
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join("");
+
+  const activeInitials = getInitials(activeItem.author);
+
+  const switcherItems = Array.from(
+    { length: Math.min(3, reviewList.length) },
+    (_, i) => {
+      const idx = (currentIdx + i) % reviewList.length;
+      return { ...reviewList[idx], originalIndex: idx };
+    },
+  );
+
   return (
     <>
       <Navbar />
 
-      {/* overflow-hidden hata kar overflow-x-clip rakha hai taaki sticky/fixed position block na ho */}
       <main className="overflow-x-clip bg-white">
         {/* HERO SECTION */}
         <section className="relative z-10 flex min-h-[720px] items-center bg-[#102D50]">
@@ -168,14 +308,14 @@ function Home() {
                 background: `
                   radial-gradient(
                     ellipse 380px 180px at 10% 7%,
-                    rgba(225, 235, 245, 0.75),
+                    rgba(249, 115, 22, 0.28),
                     transparent 80%
                   ),
                   linear-gradient(
                     90deg,
-                    rgba(16, 45, 80, 0.78) 0%,
-                    rgba(16, 45, 80, 0.58) 55%,
-                    rgba(16, 45, 80, 0.25) 100%
+                    rgba(16, 45, 80, 0.82) 0%,
+                    rgba(16, 45, 80, 0.62) 55%,
+                    rgba(16, 45, 80, 0.28) 100%
                   )
                 `,
               }}
@@ -184,18 +324,18 @@ function Home() {
 
           <div className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-16 pt-36 md:px-8">
             <div className="max-w-3xl">
-              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-5 py-2 text-sm font-medium text-[#E6B95C] backdrop-blur-md">
-                <span className="h-2 w-2 rounded-full bg-[#D9A441]"></span>
+              <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-300/35 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#FDBA74] backdrop-blur-md sm:text-sm">
+                <span className="h-2 w-2 rounded-full bg-[#F97316]"></span>
                 YOUR TRUSTED REAL ESTATE PARTNER
               </span>
 
-              <h1 className="mb-6 font-serif text-5xl font-bold leading-tight text-white md:text-7xl">
+              <h1 className="mb-6 font-serif text-4xl font-bold leading-tight text-white sm:text-5xl md:text-7xl">
                 Find Your
-                <span className="block text-[#D9A441]">Dream Property</span>
+                <span className="block text-[#F97316]">Dream Property</span>
                 With Confidence.
               </h1>
 
-              <p className="mb-9 max-w-2xl text-base leading-8 text-white/80 md:text-lg">
+              <p className="mb-9 max-w-2xl text-base leading-8 text-white/85 md:text-lg">
                 Discover exceptional properties and find a place that truly
                 feels like home. We make your real estate journey simple,
                 transparent and rewarding.
@@ -204,15 +344,15 @@ function Home() {
               <div className="flex flex-wrap gap-4">
                 <a
                   href="#contact"
-                  className="inline-flex items-center gap-3 rounded-md bg-[#D9A441] px-7 py-4 font-semibold text-[#102D50] transition hover:bg-white"
+                  className="inline-flex items-center gap-3 rounded-full bg-[#EA580C] px-7 py-4 font-semibold text-white shadow-md shadow-orange-600/25 transition hover:bg-[#F97316]"
                 >
                   Explore Properties
                   <ArrowRight size={19} />
                 </a>
 
                 <a
-                  href="#contact"
-                  className="inline-flex items-center gap-3 rounded-md border border-white/60 px-7 py-4 font-semibold text-white transition hover:bg-white hover:text-[#102D50]"
+                  href="#about"
+                  className="inline-flex items-center gap-3 rounded-full border border-white/60 px-7 py-4 font-semibold text-white transition hover:border-[#F97316] hover:bg-[#EA580C] hover:text-white"
                 >
                   Discover More
                 </a>
@@ -220,210 +360,148 @@ function Home() {
             </div>
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#102D50]/40 to-transparent"></div>
+          <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-[#102D50]/45 to-transparent"></div>
         </section>
 
-        {/* CONTACT SECTION */}
+        {/* ABOUT VIRSAA SECTION */}
         <section
-          id="contact"
-          className="relative z-10 bg-white px-5 py-20 md:px-10 lg:py-24"
+          id="about"
+          aria-label="About Virsaa Properties"
+          className="relative z-10 overflow-hidden bg-white py-16 font-sans text-[#1C1917] md:py-24"
         >
-          <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-2 lg:gap-20">
-            {/* LEFT CONTENT */}
-            <div className="border-b border-gray-200 pb-12 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-16">
-              <h2 className="font-serif text-4xl font-semibold text-[#102D50]">
-                Get in Touch
-              </h2>
+          {/* SUBTLE LEFT CREAM BAND */}
+          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[36%] bg-[#FAF8F4] lg:block" />
 
-              <div className="mt-5 max-w-md space-y-3 text-[15px] leading-[21px] text-gray-500">
-                <p>
-                  At Virsaa Properties, we are more than just a real estate
-                  company. We are committed to helping you find the right
-                  property with trust, transparency and care.
-                </p>
-
-                <p>
-                  Whether you're searching for a new home or exploring
-                  investment opportunities, we're here to guide you through
-                  every step of your property journey.
-                </p>
-              </div>
-
-              {/* CONTACT DETAILS */}
-              <div className="mt-7 space-y-6 text-gray-500">
-                <div className="flex items-start gap-4">
-                  <Clock3
-                    className="mt-0.5 shrink-0 text-[#D9A441]"
-                    size={21}
+          <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+            <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+              {/* LEFT COLUMN: FULL-HEIGHT BALANCED COLLAGE (6 COLS) */}
+              <div className="flex flex-col lg:col-span-6">
+                <div className="relative flex h-full min-h-[420px] flex-col justify-between overflow-hidden rounded-3xl border border-stone-200/90 bg-[#FAF8F4] shadow-[0_20px_50px_rgba(28,25,23,0.10)] sm:min-h-[500px]">
+                  {/* MAIN BACKGROUND PHOTO */}
+                  <img
+                    src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=85"
+                    alt="Modern Residence by Virsaa Properties"
+                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    loading="lazy"
                   />
-                  <p className="text-[15px] leading-[22px]">
-                    Monday - Saturday,
-                    <br />
-                    10:00 AM - 6:00 PM
-                  </p>
-                </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/65 via-[#1C1917]/15 to-transparent" />
 
-                <div className="flex items-center gap-4">
-                  <Phone className="shrink-0 text-[#D9A441]" size={21} />
-                  <p className="text-[15px]">+91 XXXXX XXXXX</p>
-                </div>
-
-                <div className="flex items-center gap-4">
-                  <Mail className="shrink-0 text-[#D9A441]" size={21} />
-                  <p className="text-[15px]">info@yourcompany.com</p>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <MapPin
-                    className="mt-0.5 shrink-0 text-[#D9A441]"
-                    size={21}
-                  />
-                  <p className="text-[15px] leading-[22px]">
-                    Your Office Address,
-                    <br />
-                    City, State,
-                    <br />
-                    India
-                  </p>
-                </div>
-
-                {/* COMPACT CTA SECTION */}
-                <div className="mt-7 bg-[#102D50] px-5 py-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#D9A441]">
-                    Virsaa Properties
-                  </p>
-
-                  <h3 className="mt-2 font-serif text-lg font-semibold text-white">
-                    Let's Find Your Dream Home.
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-5 text-gray-300">
-                    Connect with us and take the first step towards your perfect
-                    property.
-                  </p>
-
-                  <div className="mt-3 flex items-center gap-2">
-                    <Phone size={16} className="text-[#D9A441]" />
-                    <span className="text-xs font-medium text-white">
-                      Connect With Our Team
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* RIGHT FORM */}
-            <div>
-              <h2 className="font-serif text-2xl font-semibold text-[#102D50]">
-                Contact Us
-              </h2>
-
-              <p className="mt-4 text-[15px] leading-[22px] text-gray-500">
-                Have a question or ready to get started?
-                <br />
-                Fill out the form below and our team will be in touch shortly.
-              </p>
-
-              <form onSubmit={handleSubmit} className="mt-8">
-                {/* NAME */}
-                <div className="mb-6">
-                  <label className="mb-2 block text-sm font-medium text-gray-800">
-                    Name *
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="Enter your name"
-                    required
-                    className="w-full border-b border-gray-300 bg-transparent py-3 text-sm outline-none transition focus:border-[#D9A441]"
-                  />
-                </div>
-
-                {/* EMAIL AND PHONE */}
-                <div className="mb-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-800">
-                      Email *
-                    </label>
-
-                    <input
-                      type="email"
-                      placeholder="Enter your email"
-                      required
-                      className="w-full border-b border-gray-300 bg-transparent py-3 text-sm outline-none transition focus:border-[#D9A441]"
-                    />
+                  {/* TOP BAR INSIDE LEFT FRAME */}
+                  <div className="relative z-10 flex items-center justify-between p-5 sm:p-6">
+                    <div className="inline-flex items-center gap-2 rounded-full bg-[#1C1917]/85 px-4 py-1.5 text-xs font-bold uppercase tracking-[2px] text-[#FDBA74] backdrop-blur-xs">
+                      <Sparkles size={13} className="text-[#F97316]" />
+                      <span>Virsaa Legacy</span>
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="mb-2 block text-sm font-medium text-gray-800">
-                      Phone *
-                    </label>
+                  {/* BOTTOM ALIGNED ROW: EXPERIENCE BADGE + INSET INTERIOR PHOTO */}
+                  <div className="relative z-10 mt-auto grid grid-cols-1 items-end gap-4 p-5 sm:grid-cols-12 sm:p-6">
+                    <div className="flex items-center gap-3.5 rounded-2xl border border-orange-200/80 bg-[#FFF7ED]/95 px-4 py-3.5 shadow-lg backdrop-blur-xs sm:col-span-6">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EA580C] text-white">
+                        <Building2 size={20} />
+                      </div>
+                      <div>
+                        <p className="text-lg font-bold leading-none text-[#1C1917]">
+                          10+ Years
+                        </p>
+                        <p className="mt-1 text-xs font-medium text-stone-600">
+                          Trusted Property Advisory
+                        </p>
+                      </div>
+                    </div>
 
-                    <div className="flex items-center gap-2 border-b border-gray-300 py-3 focus-within:border-[#D9A441]">
-                      <select
-                        aria-label="Country code"
-                        className="w-[95px] bg-transparent text-sm outline-none"
-                      >
-                        <option value="+91">🇮🇳 +91</option>
-                        <option value="+971">🇦🇪 +971</option>
-                        <option value="+1">🇺🇸 +1</option>
-                        <option value="+44">🇬🇧 +44</option>
-                      </select>
-
-                      <input
-                        type="tel"
-                        placeholder="Phone number"
-                        required
-                        className="min-w-0 w-full bg-transparent text-sm outline-none"
+                    <div className="overflow-hidden rounded-2xl border-2 border-white/90 bg-white shadow-lg sm:col-span-6">
+                      <img
+                        src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80"
+                        alt="Architectural Interior & Advisory"
+                        className="h-28 w-full object-cover object-center sm:h-32"
+                        loading="lazy"
                       />
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* REQUIREMENT */}
-                <div className="mb-7">
-                  <label className="mb-2 block text-sm font-medium text-gray-800">
-                    What is your requirement? *
-                  </label>
+              {/* RIGHT COLUMN: BALANCED EDITORIAL CONTENT (6 COLS) */}
+              <div className="flex flex-col justify-between lg:col-span-6">
+                <div>
+                  <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2.5px] text-[#EA580C] ring-1 ring-orange-200">
+                    About Virsaa Properties
+                  </span>
 
-                  <textarea
-                    rows="3"
-                    placeholder="Write your requirement here..."
-                    required
-                    className="w-full resize-none border-b border-gray-300 bg-transparent py-3 text-sm outline-none transition focus:border-[#D9A441]"
-                  ></textarea>
+                  <h2 className="mt-4 text-3xl font-bold leading-[1.16] tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
+                    Building Confidence In Every{" "}
+                    <span className="italic text-[#EA580C]">Property</span>{" "}
+                    Move.
+                  </h2>
+
+                  {/* INTERACTIVE PILL TABS */}
+                  <div className="mt-6 flex flex-wrap items-center gap-2">
+                    {aboutTabs.map((tab) => {
+                      const isActive = tab.id === selectedAboutTab;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setSelectedAboutTab(tab.id)}
+                          className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[1.4px] transition ${
+                            isActive
+                              ? "bg-[#1C1917] text-white shadow-xs"
+                              : "border border-stone-200 bg-[#FAF8F4] text-stone-600 hover:border-[#EA580C] hover:text-[#EA580C]"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* DYNAMIC TAB CONTENT */}
+                  <div className="mt-5 rounded-2xl border border-stone-200/80 bg-[#FAF8F4] p-6">
+                    <h3 className="text-lg font-bold text-[#1C1917]">
+                      {activeAboutContent.heading}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-7 text-stone-600 sm:text-base">
+                      {activeAboutContent.body}
+                    </p>
+                  </div>
                 </div>
 
-                {/* ENQUIRY TYPE */}
-                <div className="mb-7">
-                  <label className="mb-2 block text-sm font-medium text-gray-800">
-                    Enquiry type *
-                  </label>
+                <div className="mt-6">
+                  {/* ALIGNED 3-METRIC ROW */}
+                  <div className="grid grid-cols-3 gap-3.5">
+                    {highlights.map((item) => (
+                      <div
+                        key={item.label}
+                        className="rounded-2xl border border-stone-200/90 bg-white p-4 text-center shadow-2xs transition hover:border-[#EA580C]"
+                      >
+                        <p className="text-xl font-bold text-[#EA580C] sm:text-2xl">
+                          {item.value}
+                        </p>
+                        <p className="mt-1 text-[11px] font-medium leading-4 text-stone-600 sm:text-xs">
+                          {item.label}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
 
-                  <select
-                    required
-                    defaultValue=""
-                    className="w-full cursor-pointer border-b border-gray-300 bg-white py-3 text-sm text-gray-600 outline-none focus:border-[#D9A441]"
-                  >
-                    <option value="" disabled>
-                      Select enquiry type
-                    </option>
-                    <option value="buy">Buy a Property</option>
-                    <option value="sell">Sell a Property</option>
-                    <option value="rent">Rent a Property</option>
-                    <option value="investment">Property Investment</option>
-                    <option value="other">Other</option>
-                  </select>
+                  {/* BOTTOM ACTION ROW */}
+                  <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-stone-100 pt-5">
+                    <Link
+                      to="/about"
+                      className="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-6 py-3.5 text-xs font-bold uppercase tracking-[1.6px] text-white shadow-md shadow-orange-600/20 transition hover:from-[#F97316] hover:to-[#EA580C]"
+                    >
+                      <span>Discover Our Story</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
+
+                    <div className="flex items-center gap-2 text-xs font-semibold text-stone-600">
+                      <ShieldCheck size={17} className="text-[#EA580C]" />
+                      <span>RERA-Aligned &amp; Client-First Advisory</span>
+                    </div>
+                  </div>
                 </div>
-
-                {/* SUBMIT BUTTON */}
-                <button
-                  type="submit"
-                  className="bg-[#D9A441] px-10 py-3 text-sm font-bold text-[#102D50] transition hover:bg-[#102D50] hover:text-white"
-                >
-                  SUBMIT
-                </button>
-              </form>
+              </div>
             </div>
           </div>
         </section>
@@ -436,7 +514,7 @@ function Home() {
           <div className="relative z-10 mx-auto max-w-7xl">
             {/* SECTION HEADING */}
             <div className="mx-auto mb-14 max-w-3xl text-center">
-              <span className="text-sm font-bold uppercase tracking-[3px] text-[#D9A441]">
+              <span className="text-sm font-bold uppercase tracking-[3px] text-[#EA580C]">
                 What We Do
               </span>
 
@@ -449,14 +527,14 @@ function Home() {
                 reliable real estate solutions built around your needs.
               </p>
 
-              <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-[#D9A441]"></div>
+              <div className="mx-auto mt-5 h-1 w-20 rounded-full bg-[#EA580C]"></div>
             </div>
 
             {/* EXPERTISE CARDS */}
             <div className="grid items-stretch gap-7 md:grid-cols-3">
               {/* CARD 1 */}
-              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-                <div className="mb-7 flex justify-center text-[#102D50]">
+              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#EA580C] hover:shadow-xl">
+                <div className="mb-7 flex justify-center text-[#102D50] transition group-hover:text-[#EA580C]">
                   <svg
                     width="70"
                     height="70"
@@ -478,7 +556,7 @@ function Home() {
                 </div>
 
                 <h3 className="font-serif text-2xl font-bold text-[#102D50]">
-                  Buy & Sell Properties
+                  Buy &amp; Sell Properties
                 </h3>
 
                 <p className="mt-5 min-h-[110px] text-base leading-7 text-[#26364A]/75">
@@ -489,16 +567,16 @@ function Home() {
 
                 <a
                   href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#EA580C]"
                 >
                   LEARN MORE
-                  <span className="text-xl text-[#D9A441]">→</span>
+                  <span className="text-xl text-[#EA580C]">→</span>
                 </a>
               </div>
 
               {/* CARD 2 */}
-              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-                <div className="mb-7 flex justify-center text-[#102D50]">
+              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#EA580C] hover:shadow-xl">
+                <div className="mb-7 flex justify-center text-[#102D50] transition group-hover:text-[#EA580C]">
                   <svg
                     width="76"
                     height="76"
@@ -525,23 +603,23 @@ function Home() {
                 </h3>
 
                 <p className="mt-5 min-h-[110px] text-base leading-7 text-[#26364A]/75">
-                  Whether you're a first-time investor or growing your
+                  Whether you&apos;re a first-time investor or growing your
                   portfolio, we provide expert guidance backed by market
                   research and valuable insights.
                 </p>
 
                 <a
                   href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#EA580C]"
                 >
                   LEARN MORE
-                  <span className="text-xl text-[#D9A441]">→</span>
+                  <span className="text-xl text-[#EA580C]">→</span>
                 </a>
               </div>
 
               {/* CARD 3 */}
-              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#D9A441] hover:shadow-xl">
-                <div className="mb-7 flex justify-center text-[#102D50]">
+              <div className="group rounded-xl border border-[#E8EDF4] bg-white px-7 py-10 text-center shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#EA580C] hover:shadow-xl">
+                <div className="mb-7 flex justify-center text-[#102D50] transition group-hover:text-[#EA580C]">
                   <svg
                     width="70"
                     height="70"
@@ -577,113 +655,17 @@ function Home() {
 
                 <a
                   href="#contact"
-                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#D9A441]"
+                  className="mt-7 inline-flex items-center gap-3 font-semibold text-[#102D50] transition hover:text-[#EA580C]"
                 >
                   LEARN MORE
-                  <span className="text-xl text-[#D9A441]">→</span>
+                  <span className="text-xl text-[#EA580C]">→</span>
                 </a>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ABOUT VIRSAA SECTION */}
-        <section
-          id="about"
-          className="relative z-10 bg-white px-5 py-20 md:px-10 md:py-24"
-        >
-          <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-            {/* LEFT IMAGE */}
-            <div className="relative mx-auto w-full max-w-[420px]">
-              <div className="relative h-[480px] overflow-hidden rounded-sm md:h-[560px]">
-                <img
-                  src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1000&q=85"
-                  alt="Virsaa Properties"
-                  className="h-full w-full object-cover"
-                />
-
-                {/* IMAGE OVERLAY */}
-                <div className="absolute inset-0 bg-[#102D50]/10"></div>
-
-                {/* PLAY BUTTON */}
-                <a
-                  href="#contact"
-                  aria-label="Contact Virsaa Properties"
-                  className="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-white/40 text-[#102D50] shadow-lg backdrop-blur-sm transition hover:scale-110 hover:bg-[#D9A441]"
-                >
-                  <svg
-                    width="35"
-                    height="35"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M8 5.5v13l11-6.5z" />
-                  </svg>
-                </a>
-              </div>
-
-              {/* GOLD DECORATIVE LINE */}
-              <div className="absolute -bottom-3 -left-3 -z-10 h-full w-full border-b-2 border-l-2 border-[#D9A441]"></div>
-            </div>
-
-            {/* RIGHT CONTENT */}
-            <div className="lg:py-5">
-              <span className="text-sm font-bold uppercase tracking-[3px] text-[#D9A441]">
-                Who We Are
-              </span>
-
-              <h2 className="mt-3 font-serif text-4xl font-bold leading-tight text-[#102D50] md:text-5xl">
-                About Virsaa Properties
-              </h2>
-
-              <div className="mt-5 h-1 w-20 rounded-full bg-[#D9A441]"></div>
-
-              <div className="mt-6 space-y-4 text-base leading-[1.9] text-[#26364A]/75 md:text-lg">
-                <p>
-                  Welcome to Virsaa Properties, your trusted partner in real
-                  estate. We are dedicated to helping you discover the right
-                  property opportunities with confidence, clarity and
-                  convenience.
-                </p>
-
-                <p>
-                  From finding your dream home to exploring residential and
-                  commercial investment opportunities, we aim to make every step
-                  of your property journey simple and transparent.
-                </p>
-
-                <p>
-                  Our approach is built on trust, personalized guidance and a
-                  commitment to understanding your needs. We work towards
-                  providing a smooth property experience with support at every
-                  step.
-                </p>
-              </div>
-
-              {/* MEET OUR TEAM BUTTON */}
-              <a
-                href="#team"
-                className="mt-8 inline-flex items-center gap-3 bg-[#D9A441] px-7 py-4 text-sm font-bold text-[#102D50] transition duration-300 hover:bg-[#102D50] hover:text-white"
-              >
-                MEET OUR TEAM
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14M12 5l7 7-7 7" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* VIDEO SECTION (Sirf is section ke dauran video screen par fix/lock rahega) */}
+        {/* VIDEO SECTION */}
         <div
           ref={videoSlotRef}
           className="relative h-screen w-full overflow-hidden bg-[#102D50]"
@@ -711,57 +693,57 @@ function Home() {
         {/* MEET OUR TEAM SECTION */}
         <section
           id="team"
-          className="relative z-10 bg-[#F4F6F9] py-16 md:py-20"
+          className="relative z-10 bg-[#FAF8F4] py-16 font-sans md:py-20"
         >
           <div className="mx-auto max-w-5xl px-6 sm:px-10 lg:px-14">
             {/* HEADING */}
             <div className="mb-12 text-center">
-              <span className="text-xs font-bold uppercase tracking-[3px] text-[#D9A441]">
+              <span className="text-xs font-bold uppercase tracking-[3px] text-[#EA580C]">
                 The People Behind Virsaa
               </span>
 
-              <h2 className="mt-2 font-serif text-3xl font-bold text-[#102D50] md:text-4xl">
+              <h2 className="mt-2 text-3xl font-bold text-[#1C1917] md:text-4xl">
                 Meet Our Team
               </h2>
 
-              <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#D9A441]"></div>
+              <div className="mx-auto mt-4 h-1 w-16 rounded-full bg-[#EA580C]" />
 
-              <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-[#26364A]/75 md:text-base">
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-6 text-stone-600 md:text-base">
                 Meet the dedicated professionals who bring expertise, commitment
                 and passion to your real estate journey.
               </p>
             </div>
 
             {/* TEAM CARDS GRID */}
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {teamMembers.map((member, index) => (
                 <div
                   key={index}
-                  className="group flex flex-col justify-between rounded-sm border border-[#E8EDF4] bg-white p-4 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-[#D9A441] hover:shadow-lg"
+                  className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-stone-200/90 bg-gradient-to-b from-white via-white to-[#FFF7ED]/70 p-6 text-center shadow-[0_12px_30px_rgba(28,25,23,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-[#EA580C] hover:shadow-[0_18px_40px_rgba(234,88,12,0.12)]"
                 >
-                  {/* TOP AREA: PORTRAIT IMAGE + RIGHT ACCENT */}
-                  <div className="flex items-start gap-4">
-                    <div className="h-[190px] w-[62%] shrink-0 overflow-hidden rounded-sm bg-[#E8EDF4]">
-                      <img
-                        src={member.image}
-                        alt={member.name}
-                        className="h-full w-full object-cover object-top transition duration-500 group-hover:scale-105"
-                        loading="lazy"
-                      />
-                    </div>
+                  {/* TOP ORANGE ACCENT BAR */}
+                  <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#EA580C] opacity-80 transition-opacity group-hover:opacity-100" />
 
-                    <div className="flex-1 pt-2">
-                      <div className="h-[2px] w-6 bg-[#D9A441]/70 transition-all duration-300 group-hover:w-12 group-hover:bg-[#D9A441]"></div>
-                    </div>
+                  {/* CENTERED PORTRAIT IMAGE WITH WARM ACCENT FRAME */}
+                  <div className="relative h-[205px] w-[72%] overflow-hidden rounded-xl border-2 border-orange-100 bg-[#FFF7ED] p-1 transition duration-300 group-hover:border-[#F97316]">
+                    <img
+                      src={member.image}
+                      alt={member.name}
+                      className="h-full w-full rounded-lg object-cover object-top transition duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
                   </div>
 
-                  {/* BOTTOM DETAILS */}
-                  <div className="mt-4 pt-1">
-                    <h3 className="font-serif text-base font-bold text-[#102D50] transition group-hover:text-[#D9A441] md:text-lg">
+                  {/* CENTERED DIVIDER */}
+                  <div className="mx-auto mt-4 h-[2px] w-8 rounded-full bg-[#EA580C]/70 transition-all duration-300 group-hover:w-14 group-hover:bg-[#EA580C]" />
+
+                  {/* CENTERED DETAILS */}
+                  <div className="mt-3">
+                    <h3 className="text-base font-bold text-[#1C1917] transition-colors group-hover:text-[#EA580C] md:text-lg">
                       {member.name}
                     </h3>
 
-                    <p className="mt-1 text-xs font-medium text-[#26364A]/80 md:text-sm">
+                    <p className="mt-1 text-xs font-medium text-stone-600 md:text-sm">
                       {member.role}
                     </p>
                   </div>
@@ -771,85 +753,237 @@ function Home() {
           </div>
         </section>
 
-        {/* TESTIMONIALS SECTION: 100% AUTO-CHANGING */}
-        <section
-          aria-label="What People Say About Us"
-          style={{
-            backgroundImage: `url("${SECOND_TESTIMONIAL_BG}")`,
-          }}
-          className="relative z-10 flex min-h-[540px] w-full items-center overflow-hidden bg-[#102D50] bg-cover bg-fixed bg-center py-20 text-white md:min-h-[600px]"
+        {/* ================= CLIENT TESTIMONIALS SECTION ================= */}
+       <section
+  aria-label="What People Say About Us"
+  onMouseEnter={() => {
+    if (typeof setIsTestimonialPaused === "function") {
+      setIsTestimonialPaused(true);
+    }
+  }}
+  onMouseLeave={() => {
+    if (typeof setIsTestimonialPaused === "function") {
+      setIsTestimonialPaused(false);
+    }
+  }}
+  className="relative z-10 overflow-hidden border-t border-stone-200/80 bg-white py-16 font-sans text-[#1C1917] md:py-24"
+>
+  {/* SUBTLE DECORATIVE RING */}
+  <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[36px] border-[#EA580C]/10" />
+
+  <div className="relative mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
+    {/* TOP HEADER BAR */}
+    <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+      <div>
+        <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2.5px] text-[#EA580C] ring-1 ring-orange-200">
+          Client Stories
+        </span>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
+          What People Say{" "}
+          <span className="italic text-[#EA580C]">About Us</span>
+        </h2>
+      </div>
+
+      <div className="flex items-center gap-3 self-start md:self-auto">
+        <span className="mr-2 text-xs font-semibold uppercase tracking-[1.5px] text-stone-500">
+          0{currentIdx + 1} / 0{reviewList.length}
+        </span>
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Previous testimonial"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white text-[#1C1917] shadow-xs transition hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
         >
-          {/* DARK OVERLAY */}
-          <div
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(90deg, rgba(16, 45, 80, 0.78) 0%, rgba(16, 45, 80, 0.62) 55%, rgba(16, 45, 80, 0.50) 100%)",
-            }}
-          ></div>
+          <ChevronLeft size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Next testimonial"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-stone-300 bg-white text-[#1C1917] shadow-xs transition hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>
 
-          {/* LEFT ARROW */}
-          <button
-            type="button"
-            onClick={handlePrevTestimonial}
-            aria-label="Previous testimonial"
-            className="group absolute left-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:left-7"
-          >
-            <ChevronLeft className="h-6 w-6 transition-transform group-hover:-translate-x-0.5" />
-          </button>
+    {/* UNIQUE SPLIT LAYOUT: LEFT FEATURED SPOTLIGHT + RIGHT INTERACTIVE QUEUE */}
+    <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+      {/* LEFT SPOTLIGHT CARD (7 COLS) */}
+      <article className="relative flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-[#FAF8F4] p-7 shadow-[0_18px_45px_rgba(28,25,23,0.06)] sm:p-9 lg:col-span-7">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {activeItem.role && (
+              <span className="inline-flex items-center rounded-full bg-[#FFF7ED] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.6px] text-[#EA580C] ring-1 ring-orange-200">
+                {activeItem.role}
+              </span>
+            )}
 
-          {/* RIGHT ARROW */}
-          <button
-            type="button"
-            onClick={handleNextTestimonial}
-            aria-label="Next testimonial"
-            className="group absolute right-3 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-[#102D50]/55 text-white/85 backdrop-blur-sm transition hover:border-[#D9A441] hover:bg-[#D9A441] hover:text-[#102D50] md:right-7"
-          >
-            <ChevronRight className="h-6 w-6 transition-transform group-hover:translate-x-0.5" />
-          </button>
-
-          {/* AUTO-CHANGING CONTENT */}
-          <div className="relative z-10 mx-auto w-full max-w-4xl px-14 text-center md:px-16">
-            <h2 className="font-serif text-3xl font-semibold tracking-wide text-white md:text-4xl">
-              What People Say About Us
-            </h2>
-
-            {/* QUOTE BADGE */}
-            <div className="mx-auto mt-6 flex h-10 w-10 items-center justify-center rounded-full bg-[#D9A441] text-lg font-bold text-[#102D50] shadow-md">
-              ”
-            </div>
-
-            {/* REVIEW TEXT */}
-            <p
-              key={activeTestimonial}
-              className="mx-auto mt-5 max-w-3xl text-sm leading-relaxed text-white/95 sm:text-base md:text-[17px] md:leading-8"
-            >
-              {testimonials[activeTestimonial].quote}
-            </p>
-
-            {/* AUTHOR */}
-            <p className="mt-6 text-sm font-semibold tracking-wide text-[#E6B95C] md:text-base">
-              {testimonials[activeTestimonial].author}
-            </p>
-
-            {/* DOTS */}
-            <div className="mt-7 flex items-center justify-center gap-2.5">
-              {testimonials.map((item, idx) => (
-                <button
-                  key={item.author}
-                  type="button"
-                  onClick={() => setActiveTestimonial(idx)}
-                  aria-label={`Go to testimonial ${idx + 1}`}
-                  className={`h-2.5 rounded-full transition-all duration-300 ${
-                    idx === activeTestimonial
-                      ? "w-6 bg-[#D9A441]"
-                      : "w-2.5 border border-white/70 bg-transparent hover:border-[#D9A441]"
-                  }`}
+            <div className="flex items-center gap-1">
+              {[0, 1, 2, 3, 4].map((star) => (
+                <Star
+                  key={star}
+                  size={16}
+                  className="fill-[#F97316] text-[#F97316]"
                 />
               ))}
             </div>
           </div>
-        </section>
+
+          <Quote size={34} className="mt-6 text-[#FDBA74]" />
+
+          <blockquote className="mt-3 text-lg font-medium leading-8 text-[#1C1917] sm:text-xl sm:leading-9">
+            &ldquo;{activeItem.quote}&rdquo;
+          </blockquote>
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-stone-200/80 pt-6">
+          <div className="flex items-center gap-3.5">
+            {activeItem.image ? (
+              <img
+                src={activeItem.image}
+                alt={activeItem.author}
+                className="h-12 w-12 shrink-0 rounded-full object-cover ring-2 ring-[#EA580C]/30"
+              />
+            ) : (
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1C1917] text-sm font-bold text-[#FDBA74]">
+                {activeInitials}
+              </div>
+            )}
+
+            <div>
+              <h3 className="text-base font-bold text-[#1C1917]">
+                {activeItem.author}
+              </h3>
+              <p className="text-xs text-stone-500">
+                {activeItem.timeAgo || "Verified Client"}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/contact"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[1.5px] text-[#EA580C] transition hover:text-[#1C1917]"
+          >
+            <span>Book Consultation</span>
+            <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </article>
+
+      {/* RIGHT INTERACTIVE SELECTOR STACK (5 COLS) */}
+      <div className="flex flex-col justify-between gap-4 lg:col-span-5">
+        <div className="flex flex-col gap-3.5">
+          {switcherItems.map((item, idx) => {
+            const isSelected = item.originalIndex === currentIdx;
+            const itemInitials = getInitials(item.author);
+
+            return (
+              <button
+                key={`${item.author || "item"}-${item.originalIndex}-${idx}`}
+                type="button"
+                onClick={() => selectReview(item.originalIndex)}
+                className={`group relative w-full rounded-2xl border p-5 text-left transition-all duration-300 ${
+                  isSelected
+                    ? "border-[#EA580C] bg-[#1C1917] text-white shadow-[0_14px_30px_rgba(28,25,23,0.14)]"
+                    : "border-stone-200/90 bg-[#FAF8F4]/70 text-[#1C1917] hover:border-[#EA580C]/70 hover:bg-[#FFF7ED]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        isSelected
+                          ? "bg-[#EA580C] text-white"
+                          : "bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200"
+                      }`}
+                    >
+                      {itemInitials}
+                    </div>
+
+                    <div>
+                      <p
+                        className={`text-sm font-bold ${
+                          isSelected ? "text-white" : "text-[#1C1917]"
+                        }`}
+                      >
+                        {item.author}
+                      </p>
+                      <p
+                        className={`text-xs ${
+                          isSelected ? "text-[#FDBA74]" : "text-stone-500"
+                        }`}
+                      >
+                        {item.role || item.timeAgo || "Verified Client"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`text-[11px] font-bold uppercase tracking-wider ${
+                      isSelected ? "text-[#F97316]" : "text-stone-400"
+                    }`}
+                  >
+                    0{item.originalIndex + 1}
+                  </span>
+                </div>
+
+                <p
+                  className={`mt-3 line-clamp-2 text-xs leading-6 ${
+                    isSelected ? "text-stone-200" : "text-stone-600"
+                  }`}
+                >
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* BOTTOM TRUST STRIP */}
+        <div className="flex items-center justify-between rounded-2xl border border-orange-200/80 bg-[#FFF7ED] px-5 py-4">
+          <div>
+            <p className="text-sm font-bold text-[#1C1917]">
+              4.9 / 5 Average Rating
+            </p>
+            <p className="text-xs text-stone-600">
+              Trusted by families &amp; property investors
+            </p>
+          </div>
+          <div className="flex items-center gap-0.5 text-[#F97316]">
+            {[0, 1, 2, 3, 4].map((star) => (
+              <Star
+                key={star}
+                size={14}
+                className="fill-[#F97316] text-[#F97316]"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* DOT INDICATORS */}
+    <div className="mt-10 flex items-center justify-center gap-2.5">
+      {reviewList.map((item, idx) => {
+        const isActive = idx === currentIdx;
+        return (
+          <button
+            key={`${item.author || "dot"}-${idx}`}
+            type="button"
+            onClick={() => selectReview(idx)}
+            aria-label={`View testimonial from ${item.author || "client"}`}
+            className={`h-2.5 rounded-full transition-all duration-300 ${
+              isActive
+                ? "w-8 bg-[#EA580C]"
+                : "w-2.5 bg-stone-300 hover:bg-[#F97316]/60"
+            }`}
+          />
+        );
+      })}
+    </div>
+  </div>
+</section>
       </main>
 
       <Footer />
