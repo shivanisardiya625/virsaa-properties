@@ -3,8 +3,6 @@ import { Link } from "react-router-dom";
 import { Clock3, Phone, Mail, MapPin, ArrowUpRight } from "lucide-react";
 import {
   FaInstagram,
-  FaYoutube,
-  FaLinkedinIn,
   FaFacebookF,
 } from "react-icons/fa";
 
@@ -53,8 +51,6 @@ export default function Footer() {
             <div className="mt-4 flex items-center gap-3">
               {[
                 { Icon: FaInstagram, label: "Instagram", href: "#instagram" },
-                { Icon: FaYoutube, label: "YouTube", href: "#youtube" },
-                { Icon: FaLinkedinIn, label: "LinkedIn", href: "#linkedin" },
                 { Icon: FaFacebookF, label: "Facebook", href: "#facebook" },
               ].map(({ Icon, label, href }) => (
                 <a
@@ -158,10 +154,6 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* BOTTOM COPYRIGHT BAR */}
-        <div className="mt-14 border-t border-stone-200 pt-6 text-center text-xs text-stone-500">
-          © {new Date().getFullYear()} Virsaa Properties. All rights reserved.
-        </div>
       </div>
     </footer>
   );
