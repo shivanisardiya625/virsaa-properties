@@ -424,9 +424,7 @@ const Contact = () => {
                 <div className="mt-6 flex items-start gap-3">
                   <MapPin className="mt-1 shrink-0 text-[#EA580C]" size={21} />
                   <p className="text-sm leading-6 text-stone-600">
-                    Your Office Address,
-                    <br />
-                    City, State, India
+                   Mohali, Punjab, India
                   </p>
                 </div>
 
