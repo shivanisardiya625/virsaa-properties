@@ -11,6 +11,7 @@ import {
   Sparkles,
   Building2,
   ShieldCheck,
+  Phone,
 } from "lucide-react";
 import Footer from "../components/Footer";
 
@@ -341,22 +342,37 @@ function Home() {
                 transparent and rewarding.
               </p>
 
-              <div className="flex flex-wrap gap-4">
-                <a
-                  href="#contact"
-                  className="inline-flex items-center gap-3 rounded-full bg-[#EA580C] px-7 py-4 font-semibold text-white shadow-md shadow-orange-600/25 transition hover:bg-[#F97316]"
-                >
-                  Explore Properties
-                  <ArrowRight size={19} />
-                </a>
+             <div className="flex flex-wrap items-center gap-4">
+  {/* Primary Button: Shine Sweep + Arrow Slide + Lift Effect */}
+  <a
+    href="/services"
+    className="group relative inline-flex items-center gap-3 overflow-hidden rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316] px-7 py-4 font-semibold text-white shadow-lg shadow-orange-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/45 active:scale-95"
+  >
+    {/* Light Shine Sweep Layer */}
+    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full" />
 
-                <a
-                  href="#about"
-                  className="inline-flex items-center gap-3 rounded-full border border-white/60 px-7 py-4 font-semibold text-white transition hover:border-[#F97316] hover:bg-[#EA580C] hover:text-white"
-                >
-                  Discover More
-                </a>
-              </div>
+    <span className="relative z-10">Explore Properties</span>
+    <ArrowRight
+      size={19}
+      className="relative z-10 transition-transform duration-300 group-hover:translate-x-1.5"
+    />
+  </a>
+
+  {/* Secondary Button: Bottom-to-Top Liquid Fill + Phone Icon Effect */}
+  <a
+    href="#about"
+    className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full border border-white/60 bg-white/5 px-7 py-4 font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-[#F97316] hover:shadow-lg hover:shadow-orange-500/25 active:scale-95"
+  >
+    {/* Bottom Fill Overlay */}
+    <span className="absolute inset-0 translate-y-full bg-gradient-to-r from-[#EA580C] to-[#F97316] transition-transform duration-300 ease-out group-hover:translate-y-0" />
+
+    <Phone
+      size={18}
+      className="relative z-10 transition-transform duration-300 group-hover:-rotate-12 group-hover:scale-110"
+    />
+    <span className="relative z-10">Call us</span>
+  </a>
+</div>
             </div>
           </div>
 
@@ -677,16 +693,11 @@ function Home() {
                 : "relative h-full w-full overflow-hidden bg-[#102D50]"
             }
           >
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              className="h-full w-full object-cover"
-            >
-              <source src="/videos/dubai-skyline.mp4" type="video/mp4" />
-            </video>
+            <img
+      src="Chandigarh.png"
+      alt="Chandigarh and Mohali skyline"
+      className="h-full w-full object-cover"
+    />
           </div>
         </div>
 

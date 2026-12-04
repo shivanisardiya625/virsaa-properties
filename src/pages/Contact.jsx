@@ -13,11 +13,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaLinkedinIn,
-} from "react-icons/fa";
+import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85";
@@ -108,7 +104,7 @@ const Contact = () => {
         </section>
 
         {/* ================= INTRO SECTION ================= */}
-        <section className="px-5 py-16 md:px-10 lg:py-24">
+        {/* <section className="px-5 py-16 md:px-10 lg:py-24">
           <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
             <div>
               <p className="text-xs font-bold uppercase tracking-[2px] text-[#EA580C]">
@@ -159,7 +155,7 @@ const Contact = () => {
               </div>
             </div>
           </div>
-        </section>
+        </section> */}
 
         {/* ================= CONTACT + FORM ================= */}
         <section
@@ -214,10 +210,8 @@ const Contact = () => {
                     className="mt-0.5 shrink-0 text-[#EA580C]"
                     size={21}
                   />
-                  <p className="text-[15px] leading-[22px]">
-                    Your Office Address,
-                    <br />
-                    City, State,
+                  <p className="text-sm leading-6 sm:text-[15px] sm:leading-[22px]">
+                    Mohali, Punjab,
                     <br />
                     India
                   </p>
@@ -256,14 +250,6 @@ const Contact = () => {
                     className="flex h-10 w-10 items-center justify-center border border-white/20 text-white transition hover:border-[#F97316] hover:bg-[#EA580C]"
                   >
                     <FaFacebookF size={16} />
-                  </a>
-
-                  <a
-                    href="#linkedin"
-                    aria-label="LinkedIn"
-                    className="flex h-10 w-10 items-center justify-center border border-white/20 text-white transition hover:border-[#F97316] hover:bg-[#EA580C]"
-                  >
-                    <FaLinkedinIn size={17} />
                   </a>
                 </div>
               </div>
@@ -436,10 +422,7 @@ const Contact = () => {
                 </p>
 
                 <div className="mt-6 flex items-start gap-3">
-                  <MapPin
-                    className="mt-1 shrink-0 text-[#EA580C]"
-                    size={21}
-                  />
+                  <MapPin className="mt-1 shrink-0 text-[#EA580C]" size={21} />
                   <p className="text-sm leading-6 text-stone-600">
                     Your Office Address,
                     <br />
@@ -472,8 +455,6 @@ const Contact = () => {
             </div>
           </div>
         </section>
-
-  
       </main>
 
       <Footer />

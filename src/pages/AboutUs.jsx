@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
@@ -13,6 +13,7 @@ import {
   Compass,
   Handshake,
   Sparkles,
+  ChevronDown,
 } from "lucide-react";
 
 const HERO_IMG =
@@ -55,86 +56,121 @@ const highlights = [
   "Site Visit & Buying Assistance",
 ];
 
-export default function About() {
+const faqs = [
+  {
+    question: "What types of properties does Virsaa Properties deal in?",
+    answer:
+      "We assist clients with residential plots, independent villas, builder floors, modern apartments, and high-potential commercial or investment properties tailored to their budget and goals.",
+  },
+  {
+    question: "How can I schedule a property site visit?",
+    answer:
+      "You can book a personalised site visit by clicking the 'Book a Site Visit' button on our website, filling out the contact form, or calling our team directly during working hours.",
+  },
+  {
+    question: "Do you provide assistance with documentation and registry?",
+    answer:
+      "Yes, we offer end-to-end support—from shortlisting properties and price negotiation to verifying paperwork, bank loan guidance, and smooth final possession.",
+  },
+  {
+    question: "Are the listed properties verified for clear titles?",
+    answer:
+      "Transparency is our core priority. We carefully review project approvals, ownership details, and locality insights before recommending any property to our clients.",
+  },
+  {
+    question: "Can you help me sell or lease my existing property?",
+    answer:
+      "Absolutely. We help property owners connect with genuine buyers and tenants through accurate market valuation, property showcasing, and dedicated deal coordination.",
+  },
+];
+
+export default function AboutUs() {
+  const [openFaq, setOpenFaq] = useState(0);
+
+  const toggleFaq = (index) => {
+    setOpenFaq(openFaq === index ? null : index);
+  };
+
   return (
     <>
       <Navbar />
 
       <main className="mt-[68px] overflow-x-clip bg-[#FAF8F4] font-sans text-[#1C1917] md:mt-[100px]">
-        {/* ================= HERO SECTION (STARTS EXACTLY AT NAVBAR BOTTOM) ================= */}
+        {/* ================= HERO SECTION ================= */}
         <section className="relative overflow-hidden bg-[#1C1917] px-4 py-14 text-white sm:px-6 sm:py-20 md:px-10 lg:py-28">
-  <img
-    src={HERO_IMG}
-    alt="Virsaa Properties Architecture"
-    className="absolute inset-0 h-full w-full object-cover object-center opacity-65"
-  />
+          <img
+            src={HERO_IMG}
+            alt="Virsaa Properties Architecture"
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-65"
+          />
 
-  <div
-    className="absolute inset-0"
-    style={{
-      background:
-        "linear-gradient(90deg, rgba(28, 25, 23, 0.72) 0%, rgba(28, 25, 23, 0.48) 55%, rgba(234, 88, 12, 0.18) 100%)",
-    }}
-  />
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(28, 25, 23, 0.72) 0%, rgba(28, 25, 23, 0.48) 55%, rgba(234, 88, 12, 0.18) 100%)",
+            }}
+          />
 
-  <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[40px] border-[#F97316]/15 sm:h-80 sm:w-80 sm:border-[50px]" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[40px] border-[#F97316]/15 sm:h-80 sm:w-80 sm:border-[50px]" />
 
-  <div className="relative z-10 mx-auto max-w-7xl">
-    <div className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3.5 py-1.5 backdrop-blur-sm sm:gap-2.5 sm:px-4">
-      <Sparkles size={14} className="shrink-0 text-[#F97316]" />
-      <span className="text-[11px] font-semibold uppercase tracking-[2px] text-[#FDBA74] sm:text-xs sm:tracking-[2.5px]">
-        About Virsaa Properties
-      </span>
-    </div>
+          <div className="relative z-10 mx-auto max-w-7xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3.5 py-1.5 backdrop-blur-sm sm:gap-2.5 sm:px-4">
+              <Sparkles size={14} className="shrink-0 text-[#F97316]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[2px] text-[#FDBA74] sm:text-xs sm:tracking-[2.5px]">
+                About Virsaa Properties
+              </span>
+            </div>
 
-    <div className="mt-6 grid grid-cols-1 items-end gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-7">
-        <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl">
-          Building Trust
-          <br />
-          In Every{" "}
-          <span className="italic text-[#F97316]">Property</span>
-          <br />
-          Decision.
-        </h1>
-      </div>
+            <div className="mt-6 grid grid-cols-1 items-end gap-8 sm:mt-8 lg:grid-cols-12 lg:gap-10">
+              <div className="lg:col-span-7">
+                <h1 className="text-4xl font-semibold leading-[1.12] tracking-tight drop-shadow-sm sm:text-5xl md:text-6xl lg:text-7xl">
+                  Building Trust
+                  <br />
+                  In Every{" "}
+                  <span className="italic text-[#F97316]">Property</span>
+                  <br />
+                  Decision.
+                </h1>
+              </div>
 
-      <div className="w-full rounded-2xl border border-white/15 bg-[#1C1917]/65 p-5 backdrop-blur-md sm:p-6 md:p-7 lg:col-span-5 lg:max-w-lg lg:justify-self-end">
-        <p className="text-sm leading-7 text-stone-100 sm:text-base sm:leading-8">
-          We help families, homebuyers, and investors find spaces that
-          match their lifestyle, goals, and future plans with honesty
-          and clarity.
-        </p>
+              <div className="w-full rounded-2xl border border-white/15 bg-[#1C1917]/65 p-5 backdrop-blur-md sm:p-6 md:p-7 lg:col-span-5 lg:max-w-lg lg:justify-self-end">
+                <p className="text-sm leading-7 text-stone-100 sm:text-base sm:leading-8">
+                  We help families, homebuyers, and investors find spaces that
+                  match their lifestyle, goals, and future plans with honesty
+                  and clarity.
+                </p>
 
-        <Link
-          to="/contact"
-          className="mt-5 inline-flex items-center gap-2.5 border-b-2 border-[#F97316] pb-1.5 text-xs font-bold uppercase tracking-[1.6px] text-white transition hover:text-[#FDBA74] sm:mt-6 sm:pb-2 sm:tracking-[1.8px]"
-        >
-          <span>Start a Conversation</span>
-          <ArrowUpRight size={17} className="text-[#F97316]" />
-        </Link>
-      </div>
-    </div>
+                <Link
+                  to="/contact"
+                  className="mt-5 inline-flex items-center gap-2.5 border-b-2 border-[#F97316] pb-1.5 text-xs font-bold uppercase tracking-[1.6px] text-white transition hover:text-[#FDBA74] sm:mt-6 sm:pb-2 sm:tracking-[1.8px]"
+                >
+                  <span>Start a Conversation</span>
+                  <ArrowUpRight size={17} className="text-[#F97316]" />
+                </Link>
+              </div>
+            </div>
 
-    <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/20 pt-6 sm:mt-14 sm:gap-6 sm:pt-8 lg:grid-cols-4">
-      {[
-        ["01", "Personalised Guidance"],
-        ["02", "Property Consultation"],
-        ["03", "Trusted Assistance"],
-        ["04", "End-to-End Support"],
-      ].map(([number, label]) => (
-        <div key={number} className="flex items-center gap-2.5">
-          <span className="shrink-0 text-sm font-bold text-[#F97316]">
-            {number}
-          </span>
-          <span className="text-xs font-medium text-stone-100 sm:text-sm">
-            {label}
-          </span>
-        </div>
-      ))}
-    </div>
-  </div>
-</section>
+            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/20 pt-6 sm:mt-14 sm:gap-6 sm:pt-8 lg:grid-cols-4">
+              {[
+                ["01", "Personalised Guidance"],
+                ["02", "Property Consultation"],
+                ["03", "Trusted Assistance"],
+                ["04", "End-to-End Support"],
+              ].map(([number, label]) => (
+                <div key={number} className="flex items-center gap-2.5">
+                  <span className="shrink-0 text-sm font-bold text-[#F97316]">
+                    {number}
+                  </span>
+                  <span className="text-xs font-medium text-stone-100 sm:text-sm">
+                    {label}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* ================= OUR STORY SECTION ================= */}
         <section className="px-4 py-14 sm:px-6 sm:py-16 md:px-10 lg:py-24">
           <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 sm:gap-12 lg:grid-cols-12 lg:gap-16">
@@ -246,84 +282,100 @@ export default function About() {
           </div>
         </section>
 
-        {/* ================= COMMITMENT & OFFICE INFO ================= */}
-        <section className="px-4 py-14 sm:px-6 sm:py-16 md:px-10 lg:py-20">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:items-center lg:gap-14">
-            <div className="lg:col-span-7">
-              <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
-                Our Promise
+ 
+
+        {/* ================= FAQ SECTION ================= */}
+<section className="border-t border-stone-200/80 bg-gradient-to-b from-[#FFF7ED]/70 to-[#FAF8F4] px-4 py-14 sm:px-6 sm:py-16 md:px-10 lg:py-24">
+  <div className="mx-auto grid max-w-7xl grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
+    {/* Left Side (50% Width, Full Equal Height) */}
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-6 shadow-[0_14px_35px_rgba(28,25,23,0.05)] sm:p-8 lg:p-10">
+      <div>
+        <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
+          Common Questions
+        </span>
+
+        <h2 className="mt-4 text-3xl font-semibold leading-tight text-[#1C1917] sm:text-4xl">
+          Frequently Asked{" "}
+          <span className="italic text-[#EA580C]">Questions.</span>
+        </h2>
+
+        <p className="mt-4 text-sm leading-7 text-stone-600 sm:text-base sm:leading-8">
+          Have questions about buying, selling, or scheduling a property
+          visit? Here are quick answers to help you get started with
+          clarity.
+        </p>
+      </div>
+
+      <div className="mt-8 rounded-xl border border-orange-200/80 bg-[#FFF7ED]/60 p-5 sm:p-6">
+        <p className="text-base font-semibold text-[#1C1917]">
+          Still have a specific query?
+        </p>
+        <p className="mt-1.5 text-sm leading-6 text-stone-600">
+          Our property advisors are happy to discuss your requirements
+          one-on-one.
+        </p>
+        <Link
+          to="/contact"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-sm transition hover:from-[#F97316] hover:to-[#EA580C]"
+        >
+          <span>Ask Our Team</span>
+          <ArrowUpRight size={16} />
+        </Link>
+      </div>
+    </div>
+
+    {/* Right Side Accordion Items (50% Width, Full Equal Height) */}
+    <div className="flex h-full flex-col justify-between gap-3.5">
+      {faqs.map((faq, index) => {
+        const isOpen = openFaq === index;
+        return (
+          <div
+            key={faq.question}
+            className={`overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+              isOpen
+                ? "border-[#EA580C] shadow-[0_12px_30px_rgba(234,88,12,0.08)]"
+                : "border-stone-200/90 hover:border-orange-300"
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => toggleFaq(index)}
+              aria-expanded={isOpen}
+              className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5"
+            >
+              <span className="text-sm font-semibold text-[#1C1917] sm:text-base">
+                {faq.question}
               </span>
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-300 ${
+                  isOpen
+                    ? "rotate-180 bg-[#EA580C] text-white"
+                    : "bg-[#FFF7ED] text-[#EA580C]"
+                }`}
+              >
+                <ChevronDown size={18} />
+              </span>
+            </button>
 
-              <h2 className="mt-4 text-3xl font-semibold leading-tight text-[#1C1917] sm:text-4xl">
-                Supporting You With{" "}
-                <span className="italic text-[#EA580C]">Honest Advice.</span>
-              </h2>
-
-              <p className="mt-4 max-w-xl text-sm leading-7 text-stone-600 sm:leading-8">
-                Whether you are taking your first step into real estate or
-                expanding your portfolio, our team is ready to listen, guide,
-                and help you move forward with confidence.
-              </p>
-
-              <div className="mt-6 sm:mt-7">
-                <Link
-                  to="/contact"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-7 py-3.5 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-md shadow-orange-500/20 transition hover:from-[#F97316] hover:to-[#EA580C] sm:w-auto"
-                >
-                  <span>Book a Site Visit</span>
-                  <ArrowUpRight size={17} />
-                </Link>
-              </div>
-            </div>
-
-            {/* SIMPLE ICON + TEXT CARD */}
-            <div className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-[0_15px_40px_rgba(28,25,23,0.06)] sm:p-6 md:p-8 lg:col-span-5">
-              <p className="text-xs font-bold uppercase tracking-[2px] text-[#EA580C]">
-                Visit Or Reach Out
-              </p>
-
-              <div className="mt-5 space-y-4 text-stone-600 sm:mt-6 sm:space-y-5">
-                <div className="flex items-start gap-3.5 sm:gap-4">
-                  <Clock3
-                    className="mt-0.5 shrink-0 text-[#EA580C]"
-                    size={20}
-                  />
-                  <p className="text-sm leading-6 sm:text-[15px] sm:leading-[22px]">
-                    Monday - Saturday,
-                    <br />
-                    10:00 AM - 6:00 PM
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3.5 sm:gap-4">
-                  <Phone className="shrink-0 text-[#EA580C]" size={20} />
-                  <p className="text-sm sm:text-[15px]">+91 XXXXX XXXXX</p>
-                </div>
-
-                <div className="flex items-center gap-3.5 sm:gap-4">
-                  <Mail className="shrink-0 text-[#EA580C]" size={20} />
-                  <p className="break-all text-sm sm:break-normal sm:text-[15px]">
-                    info@yourcompany.com
-                  </p>
-                </div>
-
-                <div className="flex items-start gap-3.5 sm:gap-4">
-                  <MapPin
-                    className="mt-0.5 shrink-0 text-[#EA580C]"
-                    size={20}
-                  />
-                  <p className="text-sm leading-6 sm:text-[15px] sm:leading-[22px]">
-                    Your Office Address,
-                    <br />
-                    City, State,
-                    <br />
-                    India
-                  </p>
-                </div>
+            <div
+              className={`grid transition-all duration-300 ease-in-out ${
+                isOpen
+                  ? "grid-rows-[1fr] opacity-100"
+                  : "grid-rows-[0fr] opacity-0"
+              }`}
+            >
+              <div className="overflow-hidden">
+                <p className="border-t border-stone-100 px-5 pb-5 pt-3.5 text-sm leading-7 text-stone-600 sm:px-6">
+                  {faq.answer}
+                </p>
               </div>
             </div>
           </div>
-        </section>
+        );
+      })}
+    </div>
+  </div>
+</section>
       </main>
 
       <Footer />
