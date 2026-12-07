@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
-import { Link, NavLink, useLocation } from "react-router-dom";
+import { createPortal } from "react-dom";
+import { NavLink, Link, useLocation } from "react-router-dom";
 import {
   Menu,
   X,
@@ -64,22 +65,32 @@ export default function Navbar() {
   }, [location.pathname, location.hash]);
 
   useEffect(() => {
+    const handleCustomOpen = () => {
+      setMobileOpen(false);
+      setSubmitted(false);
+      setConsultOpen(true);
+    };
+    window.addEventListener("open-consultant-modal", handleCustomOpen);
+    return () =>
+      window.removeEventListener("open-consultant-modal", handleCustomOpen);
+  }, []);
+
+  useEffect(() => {
+    if (!consultOpen) return;
+
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
         setConsultOpen(false);
       }
     };
 
-    if (consultOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
     };
   }, [consultOpen]);
 
@@ -97,6 +108,285 @@ export default function Navbar() {
     e.preventDefault();
     setSubmitted(true);
   };
+
+  const consultModalUI = consultOpen ? (
+    <div
+      onClick={closeConsultModal}
+      className="fixed inset-0 z-[99999] flex h-dvh w-screen items-stretch justify-center bg-[#1C1917]/80 backdrop-blur-xs md:items-center md:p-4"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="relative flex h-full w-full flex-col overflow-y-auto bg-[#FAF8F4] text-[#1C1917] md:h-auto md:max-h-[90dvh] md:max-w-3xl md:rounded-3xl md:border md:border-orange-200 md:shadow-2xl"
+      >
+        {/* Top Gradient Accent */}
+        <div className="sticky top-0 z-20 h-1.5 w-full shrink-0 bg-gradient-to-r from-[#C2410C] via-[#F97316] to-[#FDBA74]" />
+
+        {/* Close Button */}
+        <button
+          type="button"
+          onClick={closeConsultModal}
+          aria-label="Close popup"
+          className="fixed right-4 top-4 z-[100000] flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#1C1917]/85 text-white shadow-md transition duration-200 hover:rotate-90 hover:bg-[#EA580C] md:absolute md:border-stone-200/90 md:bg-white/95 md:text-stone-600 md:hover:border-[#EA580C] md:hover:text-white"
+        >
+          <X size={17} />
+        </button>
+
+        <div className="grid flex-1 grid-cols-1 md:flex-none md:grid-cols-12">
+          {/* LEFT LUXURY PANEL */}
+          <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1C1917] via-[#261D18] to-[#7C2D12] px-5 pt-16 pb-5 text-white sm:p-6 md:col-span-5 md:p-7">
+            {/* Ambient Decorative Glow Ring */}
+            <div className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full border-[24px] border-[#F97316]/15" />
+
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/45 bg-[#F97316]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[1.6px] text-[#FDBA74]">
+                <Sparkles size={12} className="text-[#F97316]" />
+                <span>Virsaa Priority Desk</span>
+              </div>
+
+              <h3 className="mt-3 text-xl font-semibold leading-snug tracking-tight sm:mt-4 sm:text-[26px]">
+                Smart Guidance for{" "}
+                <span className="italic text-[#F97316]">Your Next</span>{" "}
+                Property.
+              </h3>
+
+              <p className="mt-2 text-xs leading-5 text-stone-300 sm:mt-2.5 sm:text-sm sm:leading-6">
+                Explore verified plots, homes &amp; investments across Mohali
+                &amp; Chandigarh with clear, honest advice.
+              </p>
+
+              {/* Trust Highlights */}
+              <div className="mt-4 space-y-2 text-xs text-stone-200 sm:mt-5">
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck
+                    size={15}
+                    className="shrink-0 text-[#F97316]"
+                  />
+                  <span>Transparent pricing &amp; verified options</span>
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <CalendarCheck
+                    size={15}
+                    className="shrink-0 text-[#F97316]"
+                  />
+                  <span>Easy guided site visits at your pace</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Direct Instant Action Buttons */}
+            <div className="relative z-10 mt-5 grid grid-cols-1 gap-2.5 border-t border-white/15 pt-4 sm:grid-cols-2 md:mt-6 md:grid-cols-1 md:pt-5">
+              <a
+                href="tel:+910000000000"
+                className="group flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition duration-200 hover:border-[#F97316] hover:bg-[#EA580C]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <PhoneCall size={15} className="text-[#FDBA74]" />
+                  <span>Call Advisor Now</span>
+                </span>
+                <ArrowRight
+                  size={14}
+                  className="opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                />
+              </a>
+
+              <a
+                href="https://wa.me/910000000000"
+                target="_blank"
+                rel="noreferrer"
+                className="group flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition duration-200 hover:border-[#F97316] hover:bg-[#EA580C]"
+              >
+                <span className="flex items-center gap-2.5">
+                  <MessageSquare size={15} className="text-[#FDBA74]" />
+                  <span>WhatsApp Consultation</span>
+                </span>
+                <ArrowRight
+                  size={14}
+                  className="opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+                />
+              </a>
+            </div>
+          </div>
+
+          {/* RIGHT INTERACTIVE FORM PANEL */}
+          <div className="flex flex-1 flex-col justify-center px-5 py-6 pb-10 sm:p-6 md:col-span-7 md:p-7">
+            {submitted ? (
+              <div className="flex h-full min-h-[280px] flex-col items-center justify-center text-center sm:min-h-[320px]">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFF7ED] to-orange-100 text-[#EA580C] shadow-inner ring-1 ring-orange-200">
+                  <CheckCircle2 size={34} />
+                </div>
+                <h4 className="mt-4 text-xl font-semibold text-[#1C1917]">
+                  Consultation Request Confirmed!
+                </h4>
+                <p className="mt-2 max-w-sm text-sm leading-6 text-stone-600">
+                  Thank you,{" "}
+                  <span className="font-semibold text-[#1C1917]">
+                    {formData.name || "there"}
+                  </span>
+                  . Our advisor will call you shortly regarding{" "}
+                  <span className="font-medium text-[#EA580C]">
+                    {formData.interest}
+                  </span>{" "}
+                  ({formData.budget}).
+                </p>
+                <button
+                  type="button"
+                  onClick={closeConsultModal}
+                  className="mt-6 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-7 py-2.5 text-xs font-bold uppercase tracking-[1.4px] text-white shadow-md shadow-orange-600/25 transition hover:from-[#F97316] hover:to-[#EA580C]"
+                >
+                  Back to Website
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleConsultSubmit} className="space-y-3.5">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[2px] text-[#EA580C]">
+                    Free Property Consultation
+                  </p>
+                  <h4 className="mt-1 text-lg font-semibold text-[#1C1917] sm:text-xl">
+                    Request a Personalised Callback
+                  </h4>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-stone-600">
+                      Your Name
+                    </label>
+                    <div className="relative">
+                      <User
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
+                      />
+                      <input
+                        type="text"
+                        required
+                        placeholder="Full name"
+                        value={formData.name}
+                        onChange={(e) =>
+                          setFormData({ ...formData, name: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-stone-600">
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <Phone
+                        size={15}
+                        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
+                      />
+                      <input
+                        type="tel"
+                        required
+                        placeholder="+91 XXXXX XXXXX"
+                        value={formData.phone}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            phone: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-stone-600">
+                      Property Type
+                    </label>
+                    <select
+                      value={formData.interest}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          interest: e.target.value,
+                        })
+                      }
+                      className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-medium text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
+                    >
+                      <option>Residential Plot / Villa</option>
+                      <option>Apartment / Builder Floor</option>
+                      <option>Commercial Space</option>
+                      <option>Sell / Lease Property</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-stone-600">
+                      Preferred Location
+                    </label>
+                    <div className="relative">
+                      <MapPin
+                        size={14}
+                        className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
+                      />
+                      <input
+                        type="text"
+                        value={formData.location}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            location: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-8 pr-3 text-xs font-medium text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Quick Budget Selector Pills */}
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-stone-600">
+                    Estimated Budget Range
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {budgetOptions.map((range) => {
+                      const active = formData.budget === range;
+                      return (
+                        <button
+                          key={range}
+                          type="button"
+                          onClick={() =>
+                            setFormData({ ...formData, budget: range })
+                          }
+                          className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
+                            active
+                              ? "border-[#EA580C] bg-[#FFF7ED] text-[#EA580C] ring-1 ring-[#EA580C]/30"
+                              : "border-stone-200 bg-white text-stone-600 hover:border-orange-300"
+                          }`}
+                        >
+                          {range}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#C2410C] px-5 py-3 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-lg shadow-orange-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/35 active:scale-[0.99]"
+                >
+                  <span>Book Free Consultation</span>
+                  <ArrowRight
+                    size={16}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : null;
 
   return (
     <>
@@ -223,21 +513,14 @@ export default function Navbar() {
                   end={item.to === "/"}
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[1.4px] transition ${
+                    `inline-flex items-center text-xs font-semibold uppercase tracking-[1.4px] transition ${
                       isActive
                         ? "font-bold text-[#EA580C]"
                         : "text-[#1C1917] hover:text-[#EA580C]"
                     }`
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#EA580C]" />
-                      )}
-                      <span>{item.label}</span>
-                    </>
-                  )}
+                  {item.label}
                 </NavLink>
               ))}
 
@@ -275,285 +558,8 @@ export default function Navbar() {
         )}
       </header>
 
-      {/* ================= ATTRACTIVE CONSULTANT POPUP MODAL ================= */}
-      {consultOpen && (
-        <div
-          onClick={closeConsultModal}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/80 p-3.5 backdrop-blur-md sm:p-5"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-3xl overflow-hidden rounded-[28px] border border-orange-300/40 bg-[#FAF8F4] text-[#1C1917] shadow-[0_28px_90px_rgba(0,0,0,0.45)] transition-all duration-300"
-          >
-            {/* Top Gradient Accent */}
-            <div className="h-1.5 w-full bg-gradient-to-r from-[#C2410C] via-[#F97316] to-[#FDBA74]" />
-
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={closeConsultModal}
-              aria-label="Close popup"
-              className="absolute right-4 top-4 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-stone-200/90 bg-white/95 text-stone-600 shadow-sm transition duration-200 hover:rotate-90 hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
-            >
-              <X size={17} />
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-12">
-              {/* LEFT LUXURY PANEL */}
-              <div className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#1C1917] via-[#261D18] to-[#7C2D12] p-6 text-white md:col-span-5 md:p-7">
-                {/* Ambient Decorative Glow Ring */}
-                <div className="pointer-events-none absolute -bottom-16 -right-16 h-48 w-48 rounded-full border-[24px] border-[#F97316]/15" />
-
-                <div className="relative z-10">
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-[#F97316]/45 bg-[#F97316]/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[1.6px] text-[#FDBA74]">
-                    <Sparkles size={12} className="text-[#F97316]" />
-                    <span>Virsaa Priority Desk</span>
-                  </div>
-
-                  <h3 className="mt-4 text-2xl font-semibold leading-snug tracking-tight sm:text-[26px]">
-                    Smart Guidance for{" "}
-                    <span className="italic text-[#F97316]">Your Next</span>{" "}
-                    Property.
-                  </h3>
-
-                  <p className="mt-2.5 text-xs leading-6 text-stone-300 sm:text-sm">
-                    Explore verified plots, homes &amp; investments across
-                    Mohali &amp; Chandigarh with clear, honest advice.
-                  </p>
-
-                  {/* Trust Highlights */}
-                  <div className="mt-5 space-y-2 text-xs text-stone-200">
-                    <div className="flex items-center gap-2.5">
-                      <ShieldCheck
-                        size={15}
-                        className="shrink-0 text-[#F97316]"
-                      />
-                      <span>Transparent pricing &amp; verified options</span>
-                    </div>
-                    <div className="flex items-center gap-2.5">
-                      <CalendarCheck
-                        size={15}
-                        className="shrink-0 text-[#F97316]"
-                      />
-                      <span>Easy guided site visits at your pace</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Direct Instant Action Buttons */}
-                <div className="relative z-10 mt-6 space-y-2.5 border-t border-white/15 pt-5">
-                  <a
-                    href="tel:+910000000000"
-                    className="group flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition duration-200 hover:border-[#F97316] hover:bg-[#EA580C]"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <PhoneCall size={15} className="text-[#FDBA74]" />
-                      <span>Call Advisor Now</span>
-                    </span>
-                    <ArrowRight
-                      size={14}
-                      className="opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100"
-                    />
-                  </a>
-
-                  <a
-                    href="https://wa.me/910000000000"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white transition duration-200 hover:border-[#F97316] hover:bg-[#EA580C]"
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <MessageSquare size={15} className="text-[#FDBA74]" />
-                      <span>WhatsApp Consultation</span>
-                    </span>
-                    <ArrowRight
-                      size={14}
-                      className="opacity-70 transition group-hover:translate-x-0.5 group-hover:opacity-100"
-                    />
-                  </a>
-                </div>
-              </div>
-
-              {/* RIGHT INTERACTIVE FORM PANEL */}
-              <div className="p-6 md:col-span-7 md:p-7">
-                {submitted ? (
-                  <div className="flex h-full min-h-[320px] flex-col items-center justify-center text-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFF7ED] to-orange-100 text-[#EA580C] shadow-inner ring-1 ring-orange-200">
-                      <CheckCircle2 size={34} />
-                    </div>
-                    <h4 className="mt-4 text-xl font-semibold text-[#1C1917]">
-                      Consultation Request Confirmed!
-                    </h4>
-                    <p className="mt-2 max-w-sm text-sm leading-6 text-stone-600">
-                      Thank you,{" "}
-                      <span className="font-semibold text-[#1C1917]">
-                        {formData.name || "there"}
-                      </span>
-                      . Our advisor will call you shortly regarding{" "}
-                      <span className="font-medium text-[#EA580C]">
-                        {formData.interest}
-                      </span>{" "}
-                      ({formData.budget}).
-                    </p>
-                    <button
-                      type="button"
-                      onClick={closeConsultModal}
-                      className="mt-6 rounded-full bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-7 py-2.5 text-xs font-bold uppercase tracking-[1.4px] text-white shadow-md shadow-orange-600/25 transition hover:from-[#F97316] hover:to-[#EA580C]"
-                    >
-                      Back to Website
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleConsultSubmit} className="space-y-3.5">
-                    <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[2px] text-[#EA580C]">
-                        Free Property Consultation
-                      </p>
-                      <h4 className="mt-1 text-lg font-semibold text-[#1C1917] sm:text-xl">
-                        Request a Personalised Callback
-                      </h4>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-stone-600">
-                          Your Name
-                        </label>
-                        <div className="relative">
-                          <User
-                            size={15}
-                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
-                          />
-                          <input
-                            type="text"
-                            required
-                            placeholder="Full name"
-                            value={formData.name}
-                            onChange={(e) =>
-                              setFormData({ ...formData, name: e.target.value })
-                            }
-                            className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-stone-600">
-                          Phone Number
-                        </label>
-                        <div className="relative">
-                          <Phone
-                            size={15}
-                            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400"
-                          />
-                          <input
-                            type="tel"
-                            required
-                            placeholder="+91 XXXXX XXXXX"
-                            value={formData.phone}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                phone: e.target.value,
-                              })
-                            }
-                            className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-stone-600">
-                          Property Type
-                        </label>
-                        <select
-                          value={formData.interest}
-                          onChange={(e) =>
-                            setFormData({
-                              ...formData,
-                              interest: e.target.value,
-                            })
-                          }
-                          className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-medium text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
-                        >
-                          <option>Residential Plot / Villa</option>
-                          <option>Apartment / Builder Floor</option>
-                          <option>Commercial Space</option>
-                          <option>Sell / Lease Property</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-stone-600">
-                          Preferred Location
-                        </label>
-                        <div className="relative">
-                          <MapPin
-                            size={14}
-                            className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-400"
-                          />
-                          <input
-                            type="text"
-                            value={formData.location}
-                            onChange={(e) =>
-                              setFormData({
-                                ...formData,
-                                location: e.target.value,
-                              })
-                            }
-                            className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-8 pr-3 text-xs font-medium text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:ring-2 focus:ring-orange-500/15"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Quick Budget Selector Pills */}
-                    <div>
-                      <label className="mb-1.5 block text-xs font-medium text-stone-600">
-                        Estimated Budget Range
-                      </label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {budgetOptions.map((range) => {
-                          const active = formData.budget === range;
-                          return (
-                            <button
-                              key={range}
-                              type="button"
-                              onClick={() =>
-                                setFormData({ ...formData, budget: range })
-                              }
-                              className={`rounded-xl border px-2.5 py-2 text-xs font-semibold transition ${
-                                active
-                                  ? "border-[#EA580C] bg-[#FFF7ED] text-[#EA580C] ring-1 ring-[#EA580C]/30"
-                                  : "border-stone-200 bg-white text-stone-600 hover:border-orange-300"
-                              }`}
-                            >
-                              {range}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#C2410C] px-5 py-3 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-lg shadow-orange-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-orange-500/35 active:scale-[0.99]"
-                    >
-                      <span>Book Free Consultation</span>
-                      <ArrowRight
-                        size={16}
-                        className="transition-transform duration-300 group-hover:translate-x-1"
-                      />
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+      {typeof document !== "undefined" &&
+        createPortal(consultModalUI, document.body)}
     </>
   );
 }
