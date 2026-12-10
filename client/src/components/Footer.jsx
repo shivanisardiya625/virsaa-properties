@@ -145,11 +145,11 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        
+
         {/* BOTTOM COPYRIGHT BAR (EXACT TEXT & TWO CENTERED LINES) */}
         <div className="mt-5 flex flex-col items-center justify-center gap-0.5 border-t border-stone-200/90 pt-3 pb-3 text-center text-xs text-stone-600">
           <p className="font-medium text-stone-700">
-            Copyright@2026virsaproperties designed and developed by Vibrantick infotech solutions 
+            @2026virsaa properties designed and developed by Vibrantick infotech solutions 
           </p>
           <p className="text-[11px] text-stone-500">All rights reserved.</p>
         </div>
