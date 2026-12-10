@@ -145,7 +145,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-
+        
         {/* BOTTOM COPYRIGHT BAR (EXACT TEXT & TWO CENTERED LINES) */}
         <div className="mt-5 flex flex-col items-center justify-center gap-0.5 border-t border-stone-200/90 pt-3 pb-3 text-center text-xs text-stone-600">
           <p className="font-medium text-stone-700">
