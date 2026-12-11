@@ -57,6 +57,7 @@ import Team from "./pages/Team";
 import AdminLogin from "./admin/AdminLogin";
 import Dashboard from "./admin/Dashboard";
 import ProtectedRoute from "./admin/ProtectedRoute";
+import Gallery from "./pages/Gallery";
 
 function AppContent() {
   const location = useLocation();
@@ -72,6 +73,7 @@ function AppContent() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/about" element={<About />} />
         <Route path="/services" element={<Services />} />
+        <Route path="/gallery" element={<Gallery />} />
         <Route path="/team" element={<Team />} />
 
         {/* Admin Routes */}

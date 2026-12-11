@@ -18,11 +18,11 @@ import {
 import { FaFacebookF, FaInstagram } from "react-icons/fa";
 
 const navItems = [
-  { label: "HOME", to: "/" },
   { label: "ABOUT US", to: "/about" },
   { label: "SERVICES", to: "/services" },
   { label: "OUR TEAM", to: "/team" },
   { label: "OUR BLOGS", to: "/blogs" },
+  { label: "OUR GALLERY", to: "/gallery" },
   { label: "CONTACT US", to: "/contact" },
 ];
 
