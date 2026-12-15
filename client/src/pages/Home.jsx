@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import {
@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import Footer from "../components/Footer";
+import { useSiteData } from "../context/SiteDataContext";
 
 const HERO_BG_IMAGE =
   "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=2400&q=90";
@@ -39,7 +40,7 @@ const SHOWCASE_VIDEO_POSTER =
 const SECOND_TESTIMONIAL_BG =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1800&q=85";
 
-const featuredProperties = [
+const INITIAL_FEATURED_PROPERTIES = [
   {
     id: "prop-1",
     title: "The Grand Residence",
@@ -192,7 +193,7 @@ const buyingSteps = [
   },
 ];
 
-const testimonials = [
+const INITIAL_TESTIMONIALS = [
   {
     quote:
       "I had an exceptional experience working with VIRSAA PROPERTIES for my real estate investment. They provided insightful guidance on the best developers, prime locations, and profitable opportunities, ensuring I made a well-informed decision. Their professionalism and commitment to securing the best deal truly set them apart. I highly recommend them to anyone looking to invest in the real estate market!",
@@ -244,7 +245,86 @@ const faqItems = [
   },
 ];
 
+const matchesZoneFilter = (prop, zone) => {
+  if (zone === "All") return true;
+  const corridor = (prop.corridor || "").toLowerCase();
+  const location = (prop.location || "").toLowerCase();
+  if (zone === "Aerocity PR-7") {
+    return (
+      corridor.includes("aerocity") ||
+      location.includes("aerocity") ||
+      corridor.includes("pr-7")
+    );
+  }
+  if (zone === "Sector 66–82") {
+    return (
+      corridor.includes("66") ||
+      corridor.includes("82") ||
+      location.includes("66") ||
+      location.includes("82") ||
+      corridor.includes("it city")
+    );
+  }
+  if (zone === "Sector 88–126") {
+    return (
+      corridor.includes("88") ||
+      corridor.includes("126") ||
+      location.includes("88") ||
+      location.includes("126")
+    );
+  }
+  return (
+    corridor === zone.toLowerCase() || location.includes(zone.toLowerCase())
+  );
+};
+
 function Home() {
+  const {
+    properties: storeProperties,
+    testimonials: storeTestimonials,
+    pages: storePages,
+    addEnquiry,
+  } = useSiteData();
+
+  const allProperties = useMemo(() => {
+    const incoming = Array.isArray(storeProperties) ? storeProperties : [];
+    const seen = new Set();
+    const combined = [];
+    for (const item of [...incoming, ...INITIAL_FEATURED_PROPERTIES]) {
+      const key = String(item._id || item.id || item.title).toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        combined.push({
+          ...item,
+          id: item._id || item.id,
+          category: item.category || "Curated Residence",
+          corridor: item.corridor || item.location || "Mohali",
+          location: item.location || item.corridor || "Mohali",
+          specs: item.specs || "Modern Mohali Layout",
+          description:
+            item.description ||
+            "Curated property option across Mohali with clear location and pricing details.",
+        });
+      }
+    }
+    return combined;
+  }, [storeProperties]);
+
+  const allTestimonials = useMemo(() => {
+    const incoming = Array.isArray(storeTestimonials) ? storeTestimonials : [];
+    const mappedAdmin = incoming
+      .filter((t) => t && (t.quote || t.client || t.author))
+      .map((t) => ({
+        quote: t.quote || "",
+        author: t.client || t.author || "Verified Client",
+        role: t.location || t.role || "Mohali Client",
+        image: t.image || SECOND_TESTIMONIAL_BG,
+      }));
+    return [...mappedAdmin, ...INITIAL_TESTIMONIALS];
+  }, [storeTestimonials]);
+
+  const homeCopy = storePages?.home || {};
+
   const videoSlotRef = useRef(null);
   const [isVideoFixed, setIsVideoFixed] = useState(false);
   const [selectedCorridor, setSelectedCorridor] = useState("All");
@@ -261,6 +341,12 @@ function Home() {
     requirement: "",
   });
   const [heroSubmitted, setHeroSubmitted] = useState(false);
+
+  const [siteVisitForm, setSiteVisitForm] = useState({
+    name: "",
+    phone: "",
+    requirement: "",
+  });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -279,11 +365,23 @@ function Home() {
 
   const handleHeroContactSubmit = (e) => {
     e.preventDefault();
+    addEnquiry({
+      name: heroContact.name,
+      phone: heroContact.phone,
+      email: heroContact.email,
+      project: heroContact.requirement || "Hero Callback Request",
+    });
     setHeroSubmitted(true);
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    addEnquiry({
+      name: siteVisitForm.name || "Site Visit Visitor",
+      phone: siteVisitForm.phone || "",
+      project: siteVisitForm.requirement || "Site Visit Request",
+    });
+    setSiteVisitForm({ name: "", phone: "", requirement: "" });
     alert("Thank you! Your enquiry has been submitted.");
   };
 
@@ -292,33 +390,34 @@ function Home() {
 
   const handlePrevTestimonial = () => {
     setActiveTestimonial((prev) =>
-      prev === 0 ? testimonials.length - 1 : prev - 1,
+      prev === 0 ? allTestimonials.length - 1 : prev - 1,
     );
   };
 
   useEffect(() => {
-    if (isTestimonialPaused) return;
+    if (isTestimonialPaused || allTestimonials.length <= 1) return;
     const timer = setInterval(() => {
       setActiveTestimonial((prev) =>
-        prev === testimonials.length - 1 ? 0 : prev + 1,
+        prev === allTestimonials.length - 1 ? 0 : prev + 1,
       );
     }, 5000);
     return () => clearInterval(timer);
-  }, [isTestimonialPaused]);
+  }, [isTestimonialPaused, allTestimonials.length]);
 
   const handleNextTestimonial = () => {
     setActiveTestimonial((prev) =>
-      prev === testimonials.length - 1 ? 0 : prev + 1,
+      prev === allTestimonials.length - 1 ? 0 : prev + 1,
     );
   };
 
-  /* ================= ABOUT US SECTION ================= */
   const aboutTabs = [
     {
       id: "story",
       label: "Our Story",
       heading: "Rooted In Trust, Guided By Local Insight.",
-      body: "Virsaa Properties was built with a simple belief: buying a home, plot, or commercial space should feel transparent, calm, and well-informed. We combine deep neighbourhood knowledge with honest advisory so every family and investor makes confident decisions.",
+      body:
+        storePages?.about?.subtitle ||
+        "Virsaa Properties was built with a simple belief: buying a home, plot, or commercial space should feel transparent, calm, and well-informed. We combine deep neighbourhood knowledge with honest advisory so every family and investor makes confident decisions.",
     },
     {
       id: "approach",
@@ -344,46 +443,7 @@ function Home() {
     { value: "15+", label: "Prime Growth Corridors" },
   ];
 
-  /* ================= SPLIT-SPOTLIGHT TESTIMONIALS SECTION ================= */
-  const fallbackReviews = [
-    {
-      author: "Aarti Pathania",
-      role: "Homebuyer • Residential Plot",
-      timeAgo: "4 months ago",
-      quote:
-        "Clear guidance, honest property details, and smooth support throughout our plot purchase.",
-      image: "",
-    },
-    {
-      author: "Sandeep Kumar",
-      role: "Investor • Commercial Space",
-      timeAgo: "6 months ago",
-      quote:
-        "Good service and quick resolution whenever we needed site visit or documentation clarity.",
-      image: "",
-    },
-    {
-      author: "Gautam Kohli",
-      role: "Villa Owner • Family Residence",
-      timeAgo: "9 months ago",
-      quote:
-        "Dependable team that understood our budget and family needs without any pressure.",
-      image: "",
-    },
-    {
-      author: "Simran Kaur",
-      role: "Buyer • Builder Floor",
-      timeAgo: "11 months ago",
-      quote:
-        "Transparent communication from the first call to final handover. Very trustworthy advisory.",
-      image: "",
-    },
-  ];
-
-  const reviewList =
-    Array.isArray(testimonials) && testimonials.length > 0
-      ? testimonials
-      : fallbackReviews;
+  const reviewList = allTestimonials;
 
   const currentIdx =
     typeof activeTestimonial === "number" &&
@@ -396,7 +456,7 @@ function Home() {
   const goNext = () => handleNextTestimonial();
   const selectReview = (idx) => setActiveTestimonial(idx);
 
-  const activeItem = reviewList[currentIdx] || fallbackReviews[0];
+  const activeItem = reviewList[currentIdx] || INITIAL_TESTIMONIALS[0];
 
   const getInitials = (name = "VP") =>
     name
@@ -416,10 +476,10 @@ function Home() {
     },
   );
 
-  const visibleProperties =
-    selectedCorridor === "All"
-      ? featuredProperties
-      : featuredProperties.filter((p) => p.corridor === selectedCorridor);
+  const visibleProperties = useMemo(
+    () => allProperties.filter((p) => matchesZoneFilter(p, selectedCorridor)),
+    [allProperties, selectedCorridor],
+  );
 
   const activeHelpProfile =
     howWeHelpProfiles.find((item) => item.id === activeHelpTab) ||
@@ -427,6 +487,7 @@ function Home() {
 
   const activeWorkArea =
     whereWeWorkAreas[activeWorkZoneIdx] || whereWeWorkAreas[0];
+    
 
   return (
     <>
@@ -468,19 +529,20 @@ function Home() {
               <div className="lg:col-span-7">
                 <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-orange-300/35 bg-white/10 px-5 py-2 text-xs font-semibold uppercase tracking-wider text-[#FDBA74] backdrop-blur-md sm:text-sm">
                   <span className="h-2 w-2 rounded-full bg-[#F97316]"></span>
-                  YOUR TRUSTED REAL ESTATE PARTNER
+                  {homeCopy.heroBadge || "YOUR TRUSTED REAL ESTATE PARTNER"}
                 </span>
 
                 <h1 className="mb-6 font-serif text-4xl font-bold leading-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-                  Find Your
-                  <span className="block text-[#F97316]">Dream Property</span>
+                  {homeCopy.heroTitle || "Find Your"}
+                  <span className="block text-[#F97316]">
+                    {homeCopy.heroHighlight || "Dream Property"}
+                  </span>
                   With Confidence.
                 </h1>
 
                 <p className="mb-9 max-w-2xl text-base leading-8 text-white/85 md:text-lg">
-                  Discover exceptional properties and find a place that truly
-                  feels like home. We make your real estate journey simple,
-                  transparent and rewarding.
+                  {homeCopy.heroSubtitle ||
+                    "Discover exceptional properties and find a place that truly feels like home. We make your real estate journey simple, transparent and rewarding."}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4">
@@ -693,9 +755,13 @@ function Home() {
                   </span>
 
                   <h2 className="mt-4 text-3xl font-bold leading-[1.16] tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
-                    Building Confidence In Every{" "}
-                    <span className="italic text-[#EA580C]">Property</span>{" "}
-                    Move.
+                    {storePages?.about?.title || (
+                      <>
+                        Building Confidence In Every{" "}
+                        <span className="italic text-[#EA580C]">Property</span>{" "}
+                        Move.
+                      </>
+                    )}
                   </h2>
 
                   <div className="mt-6 flex flex-wrap items-center gap-2">
@@ -1771,18 +1837,39 @@ function Home() {
                     <input
                       type="text"
                       required
+                      value={siteVisitForm.name}
+                      onChange={(e) =>
+                        setSiteVisitForm({
+                          ...siteVisitForm,
+                          name: e.target.value,
+                        })
+                      }
                       placeholder="Your Full Name"
                       className="w-full rounded-xl border border-stone-200 bg-[#FAF8F4] px-4 py-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:bg-white"
                     />
                     <input
                       type="tel"
                       required
+                      value={siteVisitForm.phone}
+                      onChange={(e) =>
+                        setSiteVisitForm({
+                          ...siteVisitForm,
+                          phone: e.target.value,
+                        })
+                      }
                       placeholder="Phone Number"
                       className="w-full rounded-xl border border-stone-200 bg-[#FAF8F4] px-4 py-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:bg-white"
                     />
                   </div>
                   <input
                     type="text"
+                    value={siteVisitForm.requirement}
+                    onChange={(e) =>
+                      setSiteVisitForm({
+                        ...siteVisitForm,
+                        requirement: e.target.value,
+                      })
+                    }
                     placeholder="Preferred Location or Property Type (e.g. 3 BHK, Villa, Plot)"
                     className="w-full rounded-xl border border-stone-200 bg-[#FAF8F4] px-4 py-3 text-sm text-[#1C1917] outline-none transition focus:border-[#EA580C] focus:bg-white"
                   />
