@@ -34,6 +34,7 @@
 //   Layers,
 //   Globe,
 //   SlidersHorizontal,
+//   Edit3,
 // } from "lucide-react";
 // import { useSiteData } from "../context/SiteDataContext";
 
@@ -76,22 +77,25 @@
 //   return d;
 // };
 
+// const getEntityId = (item) => item?._id ?? item?.id;
+
 // const Dashboard = () => {
 //   const navigate = useNavigate();
 
 //   const {
-//     properties,
-//     enquiries,
-//     services,
-//     blogs,
-//     gallery,
-//     team,
-//     testimonials,
-//     pages,
+//     properties = [],
+//     enquiries = [],
+//     services = [],
+//     blogs = [],
+//     gallery = [],
+//     team = [],
+//     testimonials = [],
+//     pages = {},
 //     addProperty,
 //     deleteProperty,
 //     updateEnquiryStatus,
 //     addCollectionItem,
+//     updateCollectionItem,
 //     deleteCollectionItem,
 //     updatePageSection,
 //     addTeamMember,
@@ -108,13 +112,13 @@
 //   const [searchQuery, setSearchQuery] = useState("");
 //   const [toast, setToast] = useState("");
 
-//   // Unique sub-page states
+//   // Sub-page states
 //   const [selectedEnquiryId, setSelectedEnquiryId] = useState(null);
 //   const [galleryCorridorFilter, setGalleryCorridorFilter] = useState("All");
 //   const [lightboxItem, setLightboxItem] = useState(null);
 //   const [propTypeFilter, setPropTypeFilter] = useState("All");
 
-//   // Team states connected directly to SiteDataContext
+//   // Team states connected to SiteDataContext
 //   const [teamFilter, setTeamFilter] = useState("ALL");
 //   const [editingTeamId, setEditingTeamId] = useState(null);
 //   const [newTeamMember, setNewTeamMember] = useState({
@@ -142,7 +146,8 @@
 //     description: "",
 //   });
 
-//   // Collection Add Forms
+//   // Collection Add / Edit states
+//   const [editingBlogId, setEditingBlogId] = useState(null);
 //   const [newBlog, setNewBlog] = useState({
 //     title: "",
 //     category: "Mohali Corridors",
@@ -151,17 +156,22 @@
 //     image:
 //       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
 //   });
+
+//   const [editingServiceId, setEditingServiceId] = useState(null);
 //   const [newService, setNewService] = useState({
 //     title: "",
 //     tag: "Advisory",
 //     summary: "",
 //   });
+
 //   const [newGalleryItem, setNewGalleryItem] = useState({
 //     title: "",
 //     corridor: "Aerocity",
 //     image:
 //       "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85",
 //   });
+
+//   const [editingTestimonialId, setEditingTestimonialId] = useState(null);
 //   const [newTestimonial, setNewTestimonial] = useState({
 //     client: "",
 //     location: "Mohali",
@@ -184,7 +194,7 @@
 
 //     await addProperty({
 //       ...newProp,
-//       date: "Dec 14, 2026",
+//       date: "Dec 15, 2026",
 //     });
 
 //     setNewProp({
@@ -213,6 +223,7 @@
 //     showToast(`Status updated: ${nextStatus}`);
 //   };
 
+//   // Team handlers
 //   const resetTeamForm = () => {
 //     setEditingTeamId(null);
 //     setNewTeamMember({
@@ -264,7 +275,7 @@
 //   };
 
 //   const handleEditTeamMember = (member) => {
-//     const memberId = member._id || member.id;
+//     const memberId = getEntityId(member);
 //     setEditingTeamId(memberId);
 //     setNewTeamMember({
 //       name: member.name || "",
@@ -278,19 +289,106 @@
 //   };
 
 //   const handleDeleteTeamMember = (member) => {
-//     const memberId = member._id || member.id;
+//     const memberId = getEntityId(member);
 //     deleteTeamMember(memberId);
 //     if (editingTeamId === memberId) resetTeamForm();
 //     showToast("Team member removed — synced to website");
+//   };
+
+//   // Blog handlers
+//   const handleBlogSubmit = (e) => {
+//     e.preventDefault();
+//     if (!newBlog.title.trim()) return;
+
+//     if (editingBlogId) {
+//       updateCollectionItem("blogs", editingBlogId, {
+//         ...newBlog,
+//         title: newBlog.title.trim(),
+//         category: (newBlog.category || "Mohali Corridors").trim(),
+//         readTime: (newBlog.readTime || "4 min read").trim(),
+//         excerpt: newBlog.excerpt.trim(),
+//       });
+//       setEditingBlogId(null);
+//       showToast("Article updated on /blogs");
+//     } else {
+//       addCollectionItem("blogs", {
+//         ...newBlog,
+//         title: newBlog.title.trim(),
+//         category: (newBlog.category || "Mohali Corridors").trim(),
+//         readTime: (newBlog.readTime || "4 min read").trim(),
+//         excerpt: newBlog.excerpt.trim(),
+//         date: "Dec 15, 2026",
+//       });
+//       showToast("Article published to /blogs");
+//     }
+
+//     setNewBlog({
+//       title: "",
+//       category: "Mohali Corridors",
+//       readTime: "4 min read",
+//       excerpt: "",
+//       image:
+//         "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
+//     });
+//   };
+
+//   // Service handlers
+//   const handleServiceSubmit = (e) => {
+//     e.preventDefault();
+//     if (!newService.title.trim()) return;
+
+//     if (editingServiceId) {
+//       updateCollectionItem("services", editingServiceId, {
+//         title: newService.title.trim(),
+//         tag: (newService.tag || "Advisory").trim(),
+//         summary: newService.summary.trim(),
+//       });
+//       setEditingServiceId(null);
+//       showToast("Service pillar updated");
+//     } else {
+//       addCollectionItem("services", {
+//         title: newService.title.trim(),
+//         tag: (newService.tag || "Advisory").trim(),
+//         summary: newService.summary.trim(),
+//       });
+//       showToast("Service pillar added");
+//     }
+
+//     setNewService({ title: "", tag: "Advisory", summary: "" });
+//   };
+
+//   // Testimonial handlers
+//   const handleTestimonialSubmit = (e) => {
+//     e.preventDefault();
+//     const client = newTestimonial.client.trim();
+//     const location = (newTestimonial.location || "Mohali").trim();
+//     const quote = newTestimonial.quote.trim();
+//     if (!client || !quote) return;
+
+//     if (editingTestimonialId) {
+//       updateCollectionItem("testimonials", editingTestimonialId, {
+//         client,
+//         location,
+//         quote,
+//       });
+//       setEditingTestimonialId(null);
+//       showToast("Client story updated");
+//     } else {
+//       addCollectionItem("testimonials", { client, location, quote });
+//       showToast("Client story added");
+//     }
+
+//     setNewTestimonial({ client: "", location: "Mohali", quote: "" });
 //   };
 
 //   const syncedTeamList = useMemo(() => {
 //     const list = Array.isArray(team) ? team : [];
 //     return list.map((m, idx) => ({
 //       ...m,
-//       id: m._id || m.id || `tm-${idx}`,
+//       id: getEntityId(m) || `tm-${idx}`,
 //       department: normalizeDept(m.department),
-//       coreFocus: m.coreFocus || m.focus || m.specialty || "Client Advisory & Support",
+//       coreFocus:
+//         m.coreFocus || m.focus || m.specialty || "Client Advisory & Support",
 //     }));
 //   }, [team]);
 
@@ -368,20 +466,35 @@
 //         p.location?.toLowerCase().includes(selectedCorridor.toLowerCase());
 //       const matchesType =
 //         propTypeFilter === "All" || (p.type || "For Sale") === propTypeFilter;
+//       const q = searchQuery.trim().toLowerCase();
 //       const matchesSearch =
-//         !searchQuery.trim() ||
-//         p.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-//         p.location?.toLowerCase().includes(searchQuery.toLowerCase());
+//         !q ||
+//         p.title?.toLowerCase().includes(q) ||
+//         p.location?.toLowerCase().includes(q) ||
+//         p.category?.toLowerCase().includes(q);
 //       return matchesCorridor && matchesType && matchesSearch;
 //     });
 //   }, [properties, selectedCorridor, propTypeFilter, searchQuery]);
 
-//   const activeEnquiry = useMemo(() => {
-//     if (!enquiries.length) return null;
-//     return (
-//       enquiries.find((e) => e.id === selectedEnquiryId) || enquiries[0]
+//   const filteredEnquiries = useMemo(() => {
+//     const q = searchQuery.trim().toLowerCase();
+//     if (!q) return enquiries;
+//     return enquiries.filter(
+//       (e) =>
+//         e.name?.toLowerCase().includes(q) ||
+//         e.email?.toLowerCase().includes(q) ||
+//         e.project?.toLowerCase().includes(q) ||
+//         e.status?.toLowerCase().includes(q),
 //     );
-//   }, [enquiries, selectedEnquiryId]);
+//   }, [enquiries, searchQuery]);
+
+//   const activeEnquiry = useMemo(() => {
+//     if (!filteredEnquiries.length) return null;
+//     return (
+//       filteredEnquiries.find((e) => e.id === selectedEnquiryId) ||
+//       filteredEnquiries[0]
+//     );
+//   }, [filteredEnquiries, selectedEnquiryId]);
 
 //   const points = CHART_SERIES[timeframe] || CHART_SERIES["7 Days"];
 
@@ -412,6 +525,14 @@
 
 //   const activeStageObj =
 //     pipelineStages.find((s) => s.key === hoveredStage) || null;
+
+//   const totalViews = useMemo(() => {
+//     const sumFromProps = properties.reduce(
+//       (acc, p) => acc + (Number(p.views) || 0),
+//       0,
+//     );
+//     return 660 + sumFromProps;
+//   }, [properties]);
 
 //   return (
 //     <div className="flex min-h-screen bg-[#FAF8F4] font-sans text-[#1C1917] selection:bg-[#EA580C] selection:text-white">
@@ -602,15 +723,13 @@
 
 //             <div className="hidden items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs md:flex">
 //               <Calendar size={15} className="text-[#EA580C]" />
-//               <span>Dec 14, 2026</span>
+//               <span>Dec 15, 2026</span>
 //             </div>
 //           </div>
 //         </header>
 
 //         <main className="mx-auto w-full max-w-[1380px] space-y-6 p-4 sm:p-7">
-//           {/* ==========================================================
-//               1. DASHBOARD OVERVIEW PAGE
-//              ========================================================== */}
+//           {/* 1. DASHBOARD OVERVIEW PAGE */}
 //           {activeNav === "dashboard" && (
 //             <>
 //               <section className="group relative flex min-h-[210px] items-center overflow-hidden rounded-3xl border border-stone-200/90 bg-[#1C1410] text-white shadow-md">
@@ -738,7 +857,7 @@
 //                         New Enquiries
 //                       </p>
 //                       <p className="mt-1 font-serif text-3xl font-bold text-[#1C1917]">
-//                         {enquiries.filter((e) => e.status === "New").length + 23}
+//                         {enquiries.filter((e) => e.status === "New").length}
 //                       </p>
 //                     </div>
 //                     <span className="text-[11px] font-medium text-[#EA580C]">
@@ -766,7 +885,7 @@
 //                         Website Views
 //                       </p>
 //                       <p className="mt-1 font-serif text-3xl font-bold text-[#1C1917]">
-//                         1,250
+//                         {totalViews.toLocaleString()}
 //                       </p>
 //                     </div>
 //                     <span className="text-[11px] font-medium text-stone-500">
@@ -1048,7 +1167,7 @@
 
 //                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 //                     {filteredProperties.slice(0, 3).map((prop) => {
-//                       const propId = prop._id || prop.id;
+//                       const propId = getEntityId(prop);
 //                       return (
 //                         <div
 //                           key={propId}
@@ -1156,9 +1275,7 @@
 //             </>
 //           )}
 
-//           {/* ==========================================================
-//               2. PROPERTIES CATALOG PAGE (Filter Bar + Rich Cards)
-//              ========================================================== */}
+//           {/* 2. PROPERTIES CATALOG PAGE */}
 //           {activeNav === "properties" && (
 //             <section className="space-y-6">
 //               <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs">
@@ -1198,7 +1315,7 @@
 
 //               <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 //                 {filteredProperties.map((prop) => {
-//                   const propId = prop._id || prop.id;
+//                   const propId = getEntityId(prop);
 //                   return (
 //                     <article
 //                       key={propId}
@@ -1249,9 +1366,7 @@
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               3. LEADS KANBAN BOARD PAGE (4-Column Pipeline)
-//              ========================================================== */}
+//           {/* 3. LEADS KANBAN BOARD PAGE */}
 //           {activeNav === "leads" && (
 //             <section className="space-y-5">
 //               <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs">
@@ -1259,7 +1374,7 @@
 //                   Sales Funnel
 //                 </span>
 //                 <h1 className="mt-1 font-serif text-3xl font-bold">
-//                   Leads Kanban Board ({enquiries.length})
+//                   Leads Kanban Board ({filteredEnquiries.length})
 //                 </h1>
 //                 <p className="mt-1 text-xs text-stone-500">
 //                   Move buyer &amp; tenant leads across stages—updates circular
@@ -1269,7 +1384,7 @@
 
 //               <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
 //                 {["New", "Contacted", "Interested", "Closed"].map((stage) => {
-//                   const stageItems = enquiries.filter(
+//                   const stageItems = filteredEnquiries.filter(
 //                     (e) => e.status === stage,
 //                   );
 //                   return (
@@ -1345,21 +1460,19 @@
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               4. ENQUIRIES SPLIT INBOX PAGE
-//              ========================================================== */}
+//           {/* 4. ENQUIRIES SPLIT INBOX PAGE */}
 //           {activeNav === "enquiries" && (
 //             <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs lg:col-span-5">
 //                 <h2 className="font-serif text-2xl font-bold">
-//                   Client Inbox ({enquiries.length})
+//                   Client Inbox ({filteredEnquiries.length})
 //                 </h2>
 //                 <p className="mt-0.5 text-xs text-stone-500">
 //                   Select an enquiry to inspect details &amp; update status
 //                 </p>
 
 //                 <div className="mt-4 divide-y divide-stone-100">
-//                   {enquiries.map((item) => {
+//                   {filteredEnquiries.map((item) => {
 //                     const selected = activeEnquiry?.id === item.id;
 //                     return (
 //                       <button
@@ -1467,9 +1580,7 @@
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               5. OUR TEAM PAGE (Synced With SiteDataContext)
-//              ========================================================== */}
+//           {/* 5. OUR TEAM PAGE */}
 //           {activeNav === "team" && (
 //             <section className="space-y-8 text-[#1C1917]">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-7">
@@ -1784,36 +1895,33 @@
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               6. TESTIMONIALS EDITORIAL QUOTE PAGE
-//              ========================================================== */}
+//           {/* 6. TESTIMONIALS EDITORIAL QUOTE PAGE */}
 //           {activeNav === "testimonials" && (
 //             <section className="space-y-6">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-//                 <h1 className="font-serif text-3xl font-bold">
-//                   Client Testimonials ({testimonials.length})
-//                 </h1>
+//                 <div className="flex items-center justify-between gap-3">
+//                   <h1 className="font-serif text-3xl font-bold">
+//                     Client Testimonials ({testimonials.length})
+//                   </h1>
+//                   {editingTestimonialId && (
+//                     <button
+//                       type="button"
+//                       onClick={() => {
+//                         setEditingTestimonialId(null);
+//                         setNewTestimonial({
+//                           client: "",
+//                           location: "Mohali",
+//                           quote: "",
+//                         });
+//                       }}
+//                       className="cursor-pointer rounded-xl border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-stone-600"
+//                     >
+//                       Cancel Edit
+//                     </button>
+//                   )}
+//                 </div>
 //                 <form
-//                   onSubmit={(e) => {
-//                     e.preventDefault();
-//                     const client = newTestimonial.client.trim();
-//                     const location = (newTestimonial.location || "Mohali").trim();
-//                     const quote = newTestimonial.quote.trim();
-
-//                     if (!client || !quote) return;
-
-//                     addCollectionItem("testimonials", {
-//                       client,
-//                       location,
-//                       quote,
-//                     });
-//                     setNewTestimonial({
-//                       client: "",
-//                       location: "Mohali",
-//                       quote: "",
-//                     });
-//                     showToast("Client story added");
-//                   }}
+//                   onSubmit={handleTestimonialSubmit}
 //                   className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
 //                 >
 //                   <input
@@ -1858,66 +1966,95 @@
 //                     type="submit"
 //                     className="cursor-pointer rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-bold text-white"
 //                   >
-//                     + Add Story
+//                     {editingTestimonialId ? "Update Story" : "+ Add Story"}
 //                   </button>
 //                 </form>
 //               </div>
 
 //               <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-//                 {testimonials.map((t) => (
-//                   <div
-//                     key={t.id}
-//                     className="flex flex-col justify-between rounded-3xl border border-orange-200/80 bg-white p-7 shadow-2xs"
-//                   >
-//                     <div>
-//                       <div className="flex items-center justify-between">
-//                         <Quote size={24} className="text-[#EA580C]" />
-//                         <button
-//                           type="button"
-//                           onClick={() => {
-//                             deleteCollectionItem("testimonials", t.id);
-//                             showToast("Client story removed");
-//                           }}
-//                           className="cursor-pointer text-red-600"
-//                         >
-//                           <Trash2 size={15} />
-//                         </button>
+//                 {testimonials.map((t) => {
+//                   const tId = getEntityId(t);
+//                   return (
+//                     <div
+//                       key={tId}
+//                       className="flex flex-col justify-between rounded-3xl border border-orange-200/80 bg-white p-7 shadow-2xs"
+//                     >
+//                       <div>
+//                         <div className="flex items-center justify-between">
+//                           <Quote size={24} className="text-[#EA580C]" />
+//                           <div className="flex items-center gap-2">
+//                             <button
+//                               type="button"
+//                               onClick={() => {
+//                                 setEditingTestimonialId(tId);
+//                                 setNewTestimonial({
+//                                   client: t.client || "",
+//                                   location: t.location || "Mohali",
+//                                   quote: t.quote || "",
+//                                 });
+//                               }}
+//                               className="cursor-pointer rounded-lg border border-stone-200 px-2.5 py-1 text-[11px] font-bold text-stone-700 hover:border-[#EA580C] hover:text-[#EA580C]"
+//                             >
+//                               Edit
+//                             </button>
+//                             <button
+//                               type="button"
+//                               onClick={() => {
+//                                 deleteCollectionItem("testimonials", tId);
+//                                 showToast("Client story removed");
+//                               }}
+//                               className="cursor-pointer rounded-lg p-1 text-red-600 hover:bg-red-50"
+//                             >
+//                               <Trash2 size={15} />
+//                             </button>
+//                           </div>
+//                         </div>
+//                         <p className="mt-4 font-serif text-lg italic leading-relaxed text-[#1C1917]">
+//                           “{t.quote}”
+//                         </p>
 //                       </div>
-//                       <p className="mt-4 font-serif text-lg italic leading-relaxed text-[#1C1917]">
-//                         “{t.quote}”
-//                       </p>
+//                       <div className="mt-5 border-t border-stone-100 pt-3">
+//                         <p className="text-sm font-bold">{t.client}</p>
+//                         <p className="text-xs text-stone-500">{t.location}</p>
+//                       </div>
 //                     </div>
-//                     <div className="mt-5 border-t border-stone-100 pt-3">
-//                       <p className="text-sm font-bold">{t.client}</p>
-//                       <p className="text-xs text-stone-500">{t.location}</p>
-//                     </div>
-//                   </div>
-//                 ))}
+//                   );
+//                 })}
 //               </div>
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               7. BLOGS MAGAZINE STUDIO PAGE
-//              ========================================================== */}
+//           {/* 7. BLOGS MAGAZINE STUDIO PAGE */}
 //           {activeNav === "blogs" && (
 //             <section className="space-y-6">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-//                 <h1 className="font-serif text-3xl font-bold">
-//                   Editorial &amp; Market Guides ({blogs.length})
-//                 </h1>
+//                 <div className="flex items-center justify-between gap-3">
+//                   <h1 className="font-serif text-3xl font-bold">
+//                     Editorial &amp; Market Guides ({blogs.length})
+//                   </h1>
+//                   {editingBlogId && (
+//                     <button
+//                       type="button"
+//                       onClick={() => {
+//                         setEditingBlogId(null);
+//                         setNewBlog({
+//                           title: "",
+//                           category: "Mohali Corridors",
+//                           readTime: "4 min read",
+//                           excerpt: "",
+//                           image:
+//                             "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
+//                         });
+//                       }}
+//                       className="cursor-pointer rounded-xl border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-stone-600"
+//                     >
+//                       Cancel Edit
+//                     </button>
+//                   )}
+//                 </div>
 //                 <form
-//                   onSubmit={(e) => {
-//                     e.preventDefault();
-//                     if (!newBlog.title.trim()) return;
-//                     addCollectionItem("blogs", {
-//                       ...newBlog,
-//                       date: "Dec 14, 2026",
-//                     });
-//                     setNewBlog({ ...newBlog, title: "", excerpt: "" });
-//                     showToast("Article published to /blogs");
-//                   }}
-//                   className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
+//                   onSubmit={handleBlogSubmit}
+//                   className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-2 lg:grid-cols-5"
 //                 >
 //                   <input
 //                     type="text"
@@ -1948,72 +2085,111 @@
 //                     placeholder="Summary"
 //                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
 //                   />
+//                   <input
+//                     type="url"
+//                     value={newBlog.image}
+//                     onChange={(e) =>
+//                       setNewBlog({ ...newBlog, image: e.target.value })
+//                     }
+//                     placeholder="Cover Image URL"
+//                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
+//                   />
 //                   <button
 //                     type="submit"
 //                     className="cursor-pointer rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-bold text-white"
 //                   >
-//                     + Publish Guide
+//                     {editingBlogId ? "Update Guide" : "+ Publish Guide"}
 //                   </button>
 //                 </form>
 //               </div>
 
 //               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-//                 {blogs.map((b) => (
-//                   <article
-//                     key={b.id}
-//                     className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
-//                   >
-//                     <img
-//                       src={b.image}
-//                       alt={b.title}
-//                       className="h-48 w-full object-cover"
-//                     />
-//                     <div className="p-6">
-//                       <div className="flex items-center justify-between text-xs">
-//                         <span className="font-bold text-[#EA580C]">
-//                           {b.category}
-//                         </span>
-//                         <span className="flex items-center gap-1 text-stone-400">
-//                           <Clock size={12} /> {b.readTime}
-//                         </span>
+//                 {blogs.map((b) => {
+//                   const bId = getEntityId(b);
+//                   return (
+//                     <article
+//                       key={bId}
+//                       className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
+//                     >
+//                       <img
+//                         src={b.image}
+//                         alt={b.title}
+//                         className="h-48 w-full object-cover"
+//                       />
+//                       <div className="p-6">
+//                         <div className="flex items-center justify-between text-xs">
+//                           <span className="font-bold text-[#EA580C]">
+//                             {b.category}
+//                           </span>
+//                           <span className="flex items-center gap-1 text-stone-400">
+//                             <Clock size={12} /> {b.readTime}
+//                           </span>
+//                         </div>
+//                         <h3 className="mt-2 font-serif text-xl font-bold">
+//                           {b.title}
+//                         </h3>
+//                         <p className="mt-2 text-sm text-stone-600">{b.excerpt}</p>
+//                         <div className="mt-4 flex items-center justify-end gap-3 border-t border-stone-100 pt-3">
+//                           <button
+//                             type="button"
+//                             onClick={() => {
+//                               setEditingBlogId(bId);
+//                               setNewBlog({
+//                                 title: b.title || "",
+//                                 category: b.category || "Mohali Corridors",
+//                                 readTime: b.readTime || "4 min read",
+//                                 excerpt: b.excerpt || "",
+//                                 image:
+//                                   b.image ||
+//                                   "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1000&q=85",
+//                               });
+//                             }}
+//                             className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-stone-700 hover:text-[#EA580C]"
+//                           >
+//                             <Edit3 size={13} /> Edit
+//                           </button>
+//                           <button
+//                             type="button"
+//                             onClick={() => {
+//                               deleteCollectionItem("blogs", bId);
+//                               showToast("Article removed");
+//                             }}
+//                             className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-red-600"
+//                           >
+//                             <Trash2 size={14} /> Delete
+//                           </button>
+//                         </div>
 //                       </div>
-//                       <h3 className="mt-2 font-serif text-xl font-bold">
-//                         {b.title}
-//                       </h3>
-//                       <p className="mt-2 text-sm text-stone-600">{b.excerpt}</p>
-//                       <div className="mt-4 flex justify-end border-t border-stone-100 pt-3">
-//                         <button
-//                           type="button"
-//                           onClick={() => deleteCollectionItem("blogs", b.id)}
-//                           className="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-red-600"
-//                         >
-//                           <Trash2 size={14} /> Delete
-//                         </button>
-//                       </div>
-//                     </div>
-//                   </article>
-//                 ))}
+//                     </article>
+//                   );
+//                 })}
 //               </div>
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               8. SERVICES NUMBERED PILLARS PAGE
-//              ========================================================== */}
+//           {/* 8. SERVICES NUMBERED PILLARS PAGE */}
 //           {activeNav === "services" && (
 //             <section className="space-y-6">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-//                 <h1 className="font-serif text-3xl font-bold">
-//                   Advisory Services ({services.length})
-//                 </h1>
+//                 <div className="flex items-center justify-between gap-3">
+//                   <h1 className="font-serif text-3xl font-bold">
+//                     Advisory Services ({services.length})
+//                   </h1>
+//                   {editingServiceId && (
+//                     <button
+//                       type="button"
+//                       onClick={() => {
+//                         setEditingServiceId(null);
+//                         setNewService({ title: "", tag: "Advisory", summary: "" });
+//                       }}
+//                       className="cursor-pointer rounded-xl border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-stone-600"
+//                     >
+//                       Cancel Edit
+//                     </button>
+//                   )}
+//                 </div>
 //                 <form
-//                   onSubmit={(e) => {
-//                     e.preventDefault();
-//                     if (!newService.title.trim()) return;
-//                     addCollectionItem("services", newService);
-//                     setNewService({ title: "", tag: "Advisory", summary: "" });
-//                     showToast("Service added");
-//                   }}
+//                   onSubmit={handleServiceSubmit}
 //                   className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
 //                 >
 //                   <input
@@ -2049,51 +2225,69 @@
 //                     type="submit"
 //                     className="cursor-pointer rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-bold text-white"
 //                   >
-//                     + Add Pillar
+//                     {editingServiceId ? "Update Pillar" : "+ Add Pillar"}
 //                   </button>
 //                 </form>
 //               </div>
 
 //               <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-//                 {services.map((s, idx) => (
-//                   <div
-//                     key={s.id}
-//                     className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs"
-//                   >
-//                     <div>
-//                       <div className="flex items-center justify-between">
-//                         <span className="font-serif text-3xl font-bold text-[#EA580C]/40">
-//                           0{idx + 1}
-//                         </span>
-//                         <span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[11px] font-bold text-[#EA580C]">
-//                           {s.tag}
-//                         </span>
+//                 {services.map((s, idx) => {
+//                   const sId = getEntityId(s);
+//                   return (
+//                     <div
+//                       key={sId}
+//                       className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs"
+//                     >
+//                       <div>
+//                         <div className="flex items-center justify-between">
+//                           <span className="font-serif text-3xl font-bold text-[#EA580C]/40">
+//                             0{idx + 1}
+//                           </span>
+//                           <span className="rounded-full bg-[#FFF7ED] px-3 py-1 text-[11px] font-bold text-[#EA580C]">
+//                             {s.tag}
+//                           </span>
+//                         </div>
+//                         <h3 className="mt-4 font-serif text-xl font-bold">
+//                           {s.title}
+//                         </h3>
+//                         <p className="mt-2 text-sm leading-6 text-stone-600">
+//                           {s.summary}
+//                         </p>
 //                       </div>
-//                       <h3 className="mt-4 font-serif text-xl font-bold">
-//                         {s.title}
-//                       </h3>
-//                       <p className="mt-2 text-sm leading-6 text-stone-600">
-//                         {s.summary}
-//                       </p>
+//                       <div className="mt-5 flex items-center justify-end gap-3 border-t border-stone-100 pt-3">
+//                         <button
+//                           type="button"
+//                           onClick={() => {
+//                             setEditingServiceId(sId);
+//                             setNewService({
+//                               title: s.title || "",
+//                               tag: s.tag || "Advisory",
+//                               summary: s.summary || "",
+//                             });
+//                           }}
+//                           className="cursor-pointer text-xs font-bold text-stone-700 hover:text-[#EA580C]"
+//                         >
+//                           Edit
+//                         </button>
+//                         <button
+//                           type="button"
+//                           onClick={() => {
+//                             deleteCollectionItem("services", sId);
+//                             showToast("Service removed");
+//                           }}
+//                           className="cursor-pointer text-xs font-bold text-red-600"
+//                         >
+//                           Remove
+//                         </button>
+//                       </div>
 //                     </div>
-//                     <div className="mt-5 flex justify-end border-t border-stone-100 pt-3">
-//                       <button
-//                         type="button"
-//                         onClick={() => deleteCollectionItem("services", s.id)}
-//                         className="cursor-pointer text-xs font-bold text-red-600"
-//                       >
-//                         Remove
-//                       </button>
-//                     </div>
-//                   </div>
-//                 ))}
+//                   );
+//                 })}
 //               </div>
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               9. MEDIA GALLERY LIGHTBOX STUDIO PAGE
-//              ========================================================== */}
+//           {/* 9. MEDIA GALLERY LIGHTBOX STUDIO PAGE */}
 //           {activeNav === "media" && (
 //             <section className="space-y-6">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
@@ -2123,7 +2317,11 @@
 //                   onSubmit={(e) => {
 //                     e.preventDefault();
 //                     if (!newGalleryItem.title.trim()) return;
-//                     addCollectionItem("gallery", newGalleryItem);
+//                     addCollectionItem("gallery", {
+//                       ...newGalleryItem,
+//                       title: newGalleryItem.title.trim(),
+//                       location: `${newGalleryItem.corridor}, Mohali`,
+//                     });
 //                     setNewGalleryItem({ ...newGalleryItem, title: "" });
 //                     showToast("Photo published to /gallery");
 //                   }}
@@ -2185,45 +2383,49 @@
 //                       galleryCorridorFilter === "All" ||
 //                       g.corridor === galleryCorridorFilter,
 //                   )
-//                   .map((g) => (
-//                     <div
-//                       key={g.id}
-//                       className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
-//                     >
+//                   .map((g) => {
+//                     const gId = getEntityId(g);
+//                     return (
 //                       <div
-//                         onClick={() => setLightboxItem(g)}
-//                         className="relative h-56 cursor-pointer overflow-hidden"
+//                         key={gId}
+//                         className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
 //                       >
-//                         <img
-//                           src={g.image}
-//                           alt={g.title}
-//                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-//                         />
-//                         <span className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold text-white">
-//                           {g.corridor}
-//                         </span>
-//                       </div>
-//                       <div className="flex items-center justify-between p-4">
-//                         <span className="font-serif text-base font-bold">
-//                           {g.title}
-//                         </span>
-//                         <button
-//                           type="button"
-//                           onClick={() => deleteCollectionItem("gallery", g.id)}
-//                           className="cursor-pointer rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+//                         <div
+//                           onClick={() => setLightboxItem(g)}
+//                           className="relative h-56 cursor-pointer overflow-hidden"
 //                         >
-//                           <Trash2 size={15} />
-//                         </button>
+//                           <img
+//                             src={g.image}
+//                             alt={g.title}
+//                             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+//                           />
+//                           <span className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold text-white">
+//                             {g.corridor}
+//                           </span>
+//                         </div>
+//                         <div className="flex items-center justify-between p-4">
+//                           <span className="font-serif text-base font-bold">
+//                             {g.title}
+//                           </span>
+//                           <button
+//                             type="button"
+//                             onClick={() => {
+//                               deleteCollectionItem("gallery", gId);
+//                               showToast("Photo removed from gallery");
+//                             }}
+//                             className="cursor-pointer rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+//                           >
+//                             <Trash2 size={15} />
+//                           </button>
+//                         </div>
 //                       </div>
-//                     </div>
-//                   ))}
+//                     );
+//                   })}
 //               </div>
 //             </section>
 //           )}
 
-//           {/* ==========================================================
-//               10. SETTINGS LIVE SITE COPY STUDIO PAGE
-//              ========================================================== */}
+//           {/* 10. SETTINGS LIVE SITE COPY STUDIO PAGE */}
 //           {activeNav === "settings" && (
 //             <section className="space-y-6">
 //               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
@@ -2533,21 +2735,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useState, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -2642,6 +2829,7 @@ const Dashboard = () => {
     testimonials = [],
     pages = {},
     addProperty,
+    updateProperty,
     deleteProperty,
     updateEnquiryStatus,
     addCollectionItem,
@@ -2681,8 +2869,9 @@ const Dashboard = () => {
     image: "",
   });
 
-  // Add Property Modal
+  // Add / Edit Property Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editingPropId, setEditingPropId] = useState(null);
   const [newProp, setNewProp] = useState({
     title: "",
     location: "Sector 66, Mohali",
@@ -2714,11 +2903,16 @@ const Dashboard = () => {
     summary: "",
   });
 
+  const [editingGalleryId, setEditingGalleryId] = useState(null);
   const [newGalleryItem, setNewGalleryItem] = useState({
     title: "",
+    category: "Villas & Kothis",
     corridor: "Aerocity",
+    tag: "Showcase",
+    status: "Ready to Move",
     image:
-      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=85",
+      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=85",
+    caption: "",
   });
 
   const [editingTestimonialId, setEditingTestimonialId] = useState(null);
@@ -2738,15 +2932,9 @@ const Dashboard = () => {
     navigate("/admin/login");
   };
 
-  const handleCreateProperty = async (e) => {
-    e.preventDefault();
-    if (!newProp.title.trim() || !newProp.price.trim()) return;
-
-    await addProperty({
-      ...newProp,
-      date: "Dec 15, 2026",
-    });
-
+  // Property modal helpers
+  const openAddPropertyModal = () => {
+    setEditingPropId(null);
     setNewProp({
       title: "",
       location: "Sector 66, Mohali",
@@ -2759,8 +2947,49 @@ const Dashboard = () => {
         "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85",
       description: "",
     });
+    setIsModalOpen(true);
+  };
+
+  const openEditPropertyModal = (prop) => {
+    setEditingPropId(getEntityId(prop));
+    setNewProp({
+      title: prop.title || "",
+      location: prop.location || "Sector 66, Mohali",
+      corridor: prop.corridor || "Sector 66",
+      category: prop.category || "Luxury Villa",
+      price: prop.price || "",
+      type: prop.type || "For Sale",
+      specs: prop.specs || "4 BHK • 3,100 Sq.Ft.",
+      image:
+        prop.image ||
+        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85",
+      description: prop.description || "",
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleSaveProperty = async (e) => {
+    e.preventDefault();
+    if (!newProp.title.trim() || !newProp.price.trim()) return;
+
+    if (editingPropId) {
+      updateProperty(editingPropId, {
+        ...newProp,
+        title: newProp.title.trim(),
+        price: newProp.price.trim(),
+        location: newProp.location || `${newProp.corridor}, Mohali`,
+      });
+      showToast("Property updated — synced to website");
+    } else {
+      await addProperty({
+        ...newProp,
+        date: "Dec 17, 2026",
+      });
+      showToast("Published property — live on user website");
+    }
+
+    setEditingPropId(null);
     setIsModalOpen(false);
-    showToast("Published property — live on user website");
   };
 
   const handleDeleteProperty = async (id) => {
@@ -2867,7 +3096,7 @@ const Dashboard = () => {
         category: (newBlog.category || "Mohali Corridors").trim(),
         readTime: (newBlog.readTime || "4 min read").trim(),
         excerpt: newBlog.excerpt.trim(),
-        date: "Dec 15, 2026",
+        date: "Dec 17, 2026",
       });
       showToast("Article published to /blogs");
     }
@@ -2907,6 +3136,48 @@ const Dashboard = () => {
     setNewService({ title: "", tag: "Advisory", summary: "" });
   };
 
+  // Gallery handlers (supports add & edit for all 15+ items)
+  const resetGalleryForm = () => {
+    setEditingGalleryId(null);
+    setNewGalleryItem({
+      title: "",
+      category: "Villas & Kothis",
+      corridor: "Aerocity",
+      tag: "Showcase",
+      status: "Ready to Move",
+      image:
+        "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=85",
+      caption: "",
+    });
+  };
+
+  const handleGallerySubmit = (e) => {
+    e.preventDefault();
+    if (!newGalleryItem.title.trim() || !newGalleryItem.image.trim()) return;
+
+    const payload = {
+      title: newGalleryItem.title.trim(),
+      category: (newGalleryItem.category || "Villas & Kothis").trim(),
+      corridor: (newGalleryItem.corridor || "Aerocity").trim(),
+      location: `${(newGalleryItem.corridor || "Aerocity").trim()}, Mohali`,
+      tag: (newGalleryItem.tag || "Showcase").trim(),
+      status: (newGalleryItem.status || "Ready to Move").trim(),
+      price: "On Request",
+      image: newGalleryItem.image.trim(),
+      caption: newGalleryItem.caption.trim(),
+    };
+
+    if (editingGalleryId) {
+      updateCollectionItem("gallery", editingGalleryId, payload);
+      showToast("Gallery item updated — synced to /gallery");
+    } else {
+      addCollectionItem("gallery", payload);
+      showToast("Photo published to /gallery");
+    }
+
+    resetGalleryForm();
+  };
+
   // Testimonial handlers
   const handleTestimonialSubmit = (e) => {
     e.preventDefault();
@@ -2930,6 +3201,33 @@ const Dashboard = () => {
 
     setNewTestimonial({ client: "", location: "Mohali", quote: "" });
   };
+
+  // Dynamic gallery corridor filter list built from SiteDataContext items
+  const galleryCorridors = useMemo(() => {
+    const unique = Array.from(
+      new Set(
+        gallery
+          .map((g) => String(g.corridor || "").trim())
+          .filter(Boolean),
+      ),
+    );
+    return ["All", ...unique];
+  }, [gallery]);
+
+  const filteredGallery = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return gallery.filter((g) => {
+      const matchesCorridor =
+        galleryCorridorFilter === "All" ||
+        g.corridor === galleryCorridorFilter;
+      const matchesSearch =
+        !q ||
+        g.title?.toLowerCase().includes(q) ||
+        g.corridor?.toLowerCase().includes(q) ||
+        g.category?.toLowerCase().includes(q);
+      return matchesCorridor && matchesSearch;
+    });
+  }, [gallery, galleryCorridorFilter, searchQuery]);
 
   const syncedTeamList = useMemo(() => {
     const list = Array.isArray(team) ? team : [];
@@ -3252,7 +3550,7 @@ const Dashboard = () => {
 
             <button
               type="button"
-              onClick={() => setIsModalOpen(true)}
+              onClick={openAddPropertyModal}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-[#C2410C] hover:to-[#EA580C]"
             >
               <Plus size={15} />
@@ -3273,7 +3571,7 @@ const Dashboard = () => {
 
             <div className="hidden items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs md:flex">
               <Calendar size={15} className="text-[#EA580C]" />
-              <span>Dec 15, 2026</span>
+              <span>Dec 17, 2026</span>
             </div>
           </div>
         </header>
@@ -3426,7 +3724,7 @@ const Dashboard = () => {
                       <Eye size={20} />
                     </div>
                     <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
-                      ↑ 15%
+                      {gallery.length} Photos
                     </span>
                   </div>
                   <div className="mt-4 flex items-end justify-between">
@@ -3439,7 +3737,7 @@ const Dashboard = () => {
                       </p>
                     </div>
                     <span className="text-[11px] font-medium text-stone-500">
-                      Organic reach
+                      Gallery →
                     </span>
                   </div>
                 </div>
@@ -3855,7 +4153,7 @@ const Dashboard = () => {
                   ))}
                   <button
                     type="button"
-                    onClick={() => setIsModalOpen(true)}
+                    onClick={openAddPropertyModal}
                     className="cursor-pointer rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-4 py-2 text-xs font-bold text-white shadow-sm"
                   >
                     + New Listing
@@ -3883,14 +4181,24 @@ const Dashboard = () => {
                         <span className="absolute right-3 top-3 rounded-full bg-[#1C1917]/90 px-3 py-1 text-[10px] font-bold text-white">
                           {prop.type || "For Sale"}
                         </span>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteProperty(propId)}
-                          title="Delete Property"
-                          className="absolute left-3 top-3 cursor-pointer rounded-xl bg-white/95 p-2 text-red-600 shadow hover:bg-red-600 hover:text-white"
-                        >
-                          <Trash2 size={14} />
-                        </button>
+                        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditPropertyModal(prop)}
+                            title="Edit Property"
+                            className="cursor-pointer rounded-xl bg-white/95 p-2 text-stone-700 shadow hover:bg-[#EA580C] hover:text-white"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProperty(propId)}
+                            title="Delete Property"
+                            className="cursor-pointer rounded-xl bg-white/95 p-2 text-red-600 shadow hover:bg-red-600 hover:text-white"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
                       </div>
                       <div className="p-5">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
@@ -4842,40 +5150,46 @@ const Dashboard = () => {
             <section className="space-y-6">
               <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h1 className="font-serif text-3xl font-bold">
-                    Media Gallery Studio ({gallery.length})
-                  </h1>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["All", "Sector 66", "Aerocity", "IT City"].map((c) => (
-                      <button
-                        key={c}
-                        type="button"
-                        onClick={() => setGalleryCorridorFilter(c)}
-                        className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold ${
-                          galleryCorridorFilter === c
-                            ? "bg-[#EA580C] text-white"
-                            : "bg-[#FAF8F4] text-stone-700"
-                        }`}
-                      >
-                        {c}
-                      </button>
-                    ))}
+                  <div>
+                    <h1 className="font-serif text-3xl font-bold">
+                      Media Gallery Studio ({filteredGallery.length})
+                    </h1>
+                    <p className="mt-0.5 text-xs text-stone-500">
+                      Showing {filteredGallery.length} of {gallery.length} curated showcase items
+                    </p>
                   </div>
+                  {editingGalleryId && (
+                    <button
+                      type="button"
+                      onClick={resetGalleryForm}
+                      className="cursor-pointer rounded-xl border border-stone-200 px-3.5 py-1.5 text-xs font-bold text-stone-600"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                {/* Dynamic corridor filter pills */}
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {galleryCorridors.map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setGalleryCorridorFilter(c)}
+                      className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition ${
+                        galleryCorridorFilter === c
+                          ? "bg-[#EA580C] text-white shadow-2xs"
+                          : "bg-[#FAF8F4] text-stone-700 hover:bg-orange-50"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  ))}
                 </div>
 
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!newGalleryItem.title.trim()) return;
-                    addCollectionItem("gallery", {
-                      ...newGalleryItem,
-                      title: newGalleryItem.title.trim(),
-                      location: `${newGalleryItem.corridor}, Mohali`,
-                    });
-                    setNewGalleryItem({ ...newGalleryItem, title: "" });
-                    showToast("Photo published to /gallery");
-                  }}
-                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
+                  onSubmit={handleGallerySubmit}
+                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   <input
                     type="text"
@@ -4887,10 +5201,11 @@ const Dashboard = () => {
                         title: e.target.value,
                       })
                     }
-                    placeholder="Photo Caption"
+                    placeholder="Photo Title"
                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
                   />
-                  <select
+                  <input
+                    type="text"
                     value={newGalleryItem.corridor}
                     onChange={(e) =>
                       setNewGalleryItem({
@@ -4898,11 +5213,23 @@ const Dashboard = () => {
                         corridor: e.target.value,
                       })
                     }
+                    placeholder="Corridor / Sector"
+                    className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
+                  />
+                  <select
+                    value={newGalleryItem.category}
+                    onChange={(e) =>
+                      setNewGalleryItem({
+                        ...newGalleryItem,
+                        category: e.target.value,
+                      })
+                    }
                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
                   >
-                    <option value="Aerocity">Aerocity</option>
-                    <option value="Sector 66">Sector 66</option>
-                    <option value="IT City">IT City</option>
+                    <option value="Villas & Kothis">Villas &amp; Kothis</option>
+                    <option value="Apartments">Apartments</option>
+                    <option value="Interiors">Interiors</option>
+                    <option value="Corridors & Skyline">Corridors &amp; Skyline</option>
                   </select>
                   <input
                     type="url"
@@ -4917,60 +5244,101 @@ const Dashboard = () => {
                     placeholder="Image URL"
                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm"
                   />
+                  <input
+                    type="text"
+                    value={newGalleryItem.caption}
+                    onChange={(e) =>
+                      setNewGalleryItem({
+                        ...newGalleryItem,
+                        caption: e.target.value,
+                      })
+                    }
+                    placeholder="Short caption (optional)"
+                    className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm sm:col-span-2 lg:col-span-3"
+                  />
                   <button
                     type="submit"
                     className="cursor-pointer rounded-xl bg-[#EA580C] px-4 py-2 text-xs font-bold text-white"
                   >
-                    + Upload Photo
+                    {editingGalleryId ? "Update Photo" : "+ Upload Photo"}
                   </button>
                 </form>
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {gallery
-                  .filter(
-                    (g) =>
-                      galleryCorridorFilter === "All" ||
-                      g.corridor === galleryCorridorFilter,
-                  )
-                  .map((g) => {
-                    const gId = getEntityId(g);
-                    return (
+                {filteredGallery.map((g) => {
+                  const gId = getEntityId(g);
+                  return (
+                    <div
+                      key={gId}
+                      className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
+                    >
                       <div
-                        key={gId}
-                        className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
+                        onClick={() => setLightboxItem(g)}
+                        className="relative h-56 cursor-pointer overflow-hidden"
                       >
-                        <div
-                          onClick={() => setLightboxItem(g)}
-                          className="relative h-56 cursor-pointer overflow-hidden"
-                        >
-                          <img
-                            src={g.image}
-                            alt={g.title}
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <span className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold text-white">
-                            {g.corridor}
+                        <img
+                          src={g.image}
+                          alt={g.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute bottom-3 left-3 rounded-full bg-black/75 px-3 py-1 text-[11px] font-bold text-white">
+                          {g.corridor}
+                        </span>
+                        {g.category && (
+                          <span className="absolute right-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[10px] font-bold text-[#1C1917]">
+                            {g.category}
                           </span>
-                        </div>
-                        <div className="flex items-center justify-between p-4">
-                          <span className="font-serif text-base font-bold">
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 p-4">
+                        <div className="min-w-0">
+                          <span className="block truncate font-serif text-base font-bold">
                             {g.title}
                           </span>
+                          {g.tag && (
+                            <span className="text-[11px] text-stone-500">
+                              {g.tag}
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingGalleryId(gId);
+                              setNewGalleryItem({
+                                title: g.title || "",
+                                category: g.category || "Villas & Kothis",
+                                corridor: g.corridor || "Aerocity",
+                                tag: g.tag || "Showcase",
+                                status: g.status || "Ready to Move",
+                                image: g.image || "",
+                                caption: g.caption || "",
+                              });
+                            }}
+                            className="cursor-pointer rounded-lg border border-stone-200 p-1.5 text-stone-700 hover:border-[#EA580C] hover:text-[#EA580C]"
+                            title="Edit Photo"
+                          >
+                            <Edit3 size={14} />
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
                               deleteCollectionItem("gallery", gId);
+                              if (editingGalleryId === gId) resetGalleryForm();
                               showToast("Photo removed from gallery");
                             }}
                             className="cursor-pointer rounded-lg p-1.5 text-red-600 hover:bg-red-50"
+                            title="Delete Photo"
                           >
                             <Trash2 size={15} />
                           </button>
                         </div>
                       </div>
-                    );
-                  })}
+                    </div>
+                  );
+                })}
               </div>
             </section>
           )}
@@ -5134,7 +5502,7 @@ const Dashboard = () => {
                   {lightboxItem.title}
                 </h3>
                 <p className="text-xs text-stone-500">
-                  {lightboxItem.corridor}, Mohali
+                  {lightboxItem.corridor} • {lightboxItem.category || "Showcase"}
                 </p>
               </div>
               <button
@@ -5149,14 +5517,14 @@ const Dashboard = () => {
         </div>
       )}
 
-      {/* Add Property Modal */}
+      {/* Add / Edit Property Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
           <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl sm:p-7">
             <div className="mb-5 flex items-center justify-between">
               <div>
                 <h3 className="font-serif text-xl font-bold text-[#1C1917]">
-                  Add New Property
+                  {editingPropId ? "Edit Property" : "Add New Property"}
                 </h3>
                 <p className="text-xs text-stone-500">
                   Publishes alongside existing Mohali listings
@@ -5171,7 +5539,7 @@ const Dashboard = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCreateProperty} className="space-y-4">
+            <form onSubmit={handleSaveProperty} className="space-y-4">
               <div>
                 <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600">
                   Property Title
@@ -5269,7 +5637,7 @@ const Dashboard = () => {
                   type="submit"
                   className="cursor-pointer rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-5 py-2.5 text-xs font-bold text-white shadow-md hover:from-[#C2410C] hover:to-[#EA580C]"
                 >
-                  Save Property
+                  {editingPropId ? "Update Property" : "Save Property"}
                 </button>
               </div>
             </form>
