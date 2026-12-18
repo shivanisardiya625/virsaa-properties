@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 
 import { FaFacebookF, FaInstagram, FaLinkedinIn } from "react-icons/fa";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const HERO_IMG =
   "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=2000&q=85";
@@ -23,6 +25,17 @@ const Contact = () => {
     e.preventDefault();
     alert("Thank you! Your enquiry has been submitted.");
   };
+
+  const { hash } = useLocation();
+
+useEffect(() => {
+  if (hash) {
+    const element = document.querySelector(hash);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+}, [hash]);
 
   return (
     <>
@@ -256,7 +269,7 @@ const Contact = () => {
             </div>
 
             {/* RIGHT FORM */}
-            <div className="bg-white p-6 shadow-[0_15px_50px_rgba(28,25,23,0.06)] md:p-10 lg:p-12">
+            <div  id="contact-form" className="bg-white p-6 shadow-[0_15px_50px_rgba(28,25,23,0.06)] md:p-10 lg:p-12 scroll-mt-24">
               <div className="flex items-start justify-between gap-4">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[2px] text-[#EA580C]">

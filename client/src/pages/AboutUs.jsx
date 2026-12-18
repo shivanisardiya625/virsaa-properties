@@ -3,10 +3,6 @@ import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import {
-  Clock3,
-  Phone,
-  Mail,
-  MapPin,
   ArrowUpRight,
   Building2,
   ShieldCheck,
@@ -315,12 +311,12 @@ export default function AboutUs() {
           one-on-one.
         </p>
         <Link
-          to="/contact"
-          className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-sm transition hover:from-[#F97316] hover:to-[#EA580C]"
-        >
-          <span>Ask Our Team</span>
-          <ArrowUpRight size={16} />
-        </Link>
+  to="/contact#contact-form"
+  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white shadow-sm transition hover:from-[#F97316] hover:to-[#EA580C]"
+>
+  <span>Ask Our Team</span>
+  <ArrowUpRight size={16} />
+</Link>
       </div>
     </div>
 

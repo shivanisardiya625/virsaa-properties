@@ -997,7 +997,7 @@ export default function Services() {
 
                       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-stone-100 pt-4 sm:mt-8 sm:pt-5">
                         <Link
-                          to="/contact"
+                          to="/contact#contact-form"
                           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:bg-[#EA580C] sm:w-auto"
                         >
                           <span>Enquire Now</span>
@@ -1085,7 +1085,7 @@ export default function Services() {
 
                   <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                     <Link
-                      to="/contact"
+                      to="/contact#contact-form"
                       className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-6 py-3.5 text-xs font-bold uppercase tracking-[1.6px] text-white shadow-lg shadow-orange-950/50 transition hover:from-[#F97316] hover:to-[#EA580C] sm:w-auto sm:px-7 sm:py-4"
                     >
                       <span>Contact Our Team</span>
