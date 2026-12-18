@@ -2,60 +2,27 @@
 @tailwind components;
 @tailwind utilities;
 
-
-
-/* @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap'); */
-
-@import "tailwindcss";
-
 :root {
   --navy: #102D50;
-  --gold: #D9A441;
+  --orange: #EA580C;
   --white: #FFFFFF;
   --light-grey: #F4F6F9;
   --dark-slate: #26364A;
   --soft-blue: #E8EDF4;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 100px;
-}
-
-body {
-  width: 100%;
-  min-width: 320px;
-  font-family: 'DM Sans', sans-serif;
-  background-color: var(--white);
-}
-
-img {
-  max-width: 100%;
-}
-
-a {
-  text-decoration: none;
-  -webkit-tap-highlight-color: transparent;
-}
-
-button {
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-::selection {
-  background-color: var(--gold);
-  color: var(--navy);
-}
-
-
 @layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 100px;
+  }
+
   html,
   body,
   #root,
@@ -64,9 +31,38 @@ button {
   select,
   textarea {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-style: normal;
   }
 
-  .font-serif {
+  body {
+    width: 100%;
+    min-width: 320px;
+    background-color: var(--white);
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  a {
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: #EA580C;
+    color: #FFFFFF;
+  }
+}
+
+@layer utilities {
+  .font-serif,
+  .font-sans {
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   }
 }
