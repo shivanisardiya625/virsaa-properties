@@ -738,7 +738,16 @@ const handleBack = () => {
             p.location?.toLowerCase().includes(selectedCorridor.toLowerCase())
         );
 
-  const totalProperties = corridorProperties.length;
+const corridorGallery =
+  selectedCorridor === "All Mohali"
+    ? gallery
+    : gallery.filter(
+        (g) =>
+          g.corridor === selectedCorridor ||
+          g.location?.toLowerCase().includes(selectedCorridor.toLowerCase())
+      );
+
+const totalProperties = corridorGallery.length;
   const totalEnquiries = enquiries.length;
   const newEnquiries = enquiries.filter((e) => e.status === "New").length;
   const convertedLeads = enquiries.filter((e) => e.status === "Closed").length;
