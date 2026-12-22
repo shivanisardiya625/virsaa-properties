@@ -400,34 +400,35 @@ export default function Navbar() {
         <div className="mx-auto flex w-full max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
           {/* LEFT: VIRSAA LOGO (MOVED SLIGHTLY RIGHT) */}
           <Link
-            to="/"
-            className="ml-3 flex shrink-0 items-center transition-transform duration-300 sm:ml-6 lg:ml-10"
-          >
-            <img
-              src="/virsaa-logo.png"
-              alt="Virsaa Properties"
-              className="h-16 w-auto max-w-[260px] object-contain transition-all duration-300 sm:h-20 sm:max-w-[320px] md:h-[84px]"
-            />
-          </Link>
+  to="/"
+  className="flex shrink-0 items-center transition-transform duration-300 lg:ml-2 xl:ml-6"
+>
+  <img
+    src="/virsaa-logo.png"
+    alt="Virsaa Properties"
+    className="h-14 w-auto max-w-[190px] object-contain transition-all duration-300 sm:h-16 sm:max-w-[240px] lg:h-[68px] xl:h-[80px]"
+  />
+</Link>
+
 
           {/* RIGHT SIDE: NAV LINKS + SOCIAL ICONS + TALK TO CONSULTANT BUTTON */}
-          <div className="ml-auto hidden items-center gap-4 lg:flex xl:gap-5">
-            <nav className="flex items-center gap-4 xl:gap-6">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.label}
-                  to={item.to}
-                  end={item.to === "/"}
-                  className={({ isActive }) =>
-                    `relative whitespace-nowrap text-xs font-semibold uppercase tracking-[1.4px] transition-colors duration-200 ${
-                      isActive
-                        ? "font-bold text-[#EA580C]"
-                        : isTransparent
-                        ? "text-white hover:text-[#F97316]"
-                        : "text-[#1C1917] hover:text-[#EA580C]"
-                    }`
-                  }
-                >
+         <div className="ml-auto hidden min-w-0 items-center gap-3 lg:flex xl:gap-5">
+  <nav className="flex items-center gap-3 xl:gap-6">
+    {navItems.map((item) => (
+      <NavLink
+        key={item.label}
+        to={item.to}
+        end={item.to === "/"}
+        className={({ isActive }) =>
+          `relative shrink-0 whitespace-nowrap text-[11px] font-semibold uppercase tracking-[1px] transition-colors duration-200 xl:text-xs xl:tracking-[1.4px] ${
+            isActive
+              ? "font-bold text-[#EA580C]"
+              : isTransparent
+              ? "text-white hover:text-[#F97316]"
+              : "text-[#1C1917] hover:text-[#EA580C]"
+          }`
+        }
+      >
                   {({ isActive }) => (
                     <>
                       {item.label}
@@ -470,8 +471,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={openConsultModal}
-              className={`group relative inline-flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[1.2px] text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] ${
-                isTransparent
+    className={`group relative inline-flex shrink-0 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[1px] text-white transition-all duration-300 hover:-translate-y-0.5 active:scale-[0.98] xl:px-5 xl:py-2.5 xl:text-xs xl:tracking-[1.2px] ${                isTransparent
                   ? "bg-gradient-to-r from-[#F97316] via-[#EA580C] to-[#C2410C] shadow-lg shadow-orange-600/35 ring-1 ring-white/35 hover:shadow-xl hover:shadow-orange-500/45"
                   : "bg-gradient-to-r from-[#EA580C] via-[#F97316] to-[#C2410C] shadow-md shadow-orange-500/25 ring-1 ring-orange-700/15 hover:shadow-lg hover:shadow-orange-500/35"
               }`}
@@ -503,8 +503,9 @@ export default function Navbar() {
         </div>
 
         {/* MOBILE DRAWER */}
-        {mobileOpen && (
-          <div className="border-t border-stone-200 bg-white px-6 py-6 shadow-xl lg:hidden">
+{mobileOpen && (
+  <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t border-stone-200 bg-white px-5 py-6 shadow-xl sm:px-6 lg:hidden">
+
             <nav className="flex flex-col space-y-4">
               {navItems.map((item) => (
                 <NavLink

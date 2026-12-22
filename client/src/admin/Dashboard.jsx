@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Search,
@@ -36,6 +36,7 @@ import {
   SlidersHorizontal,
   Edit3,
   ArrowLeft,
+  ChevronLeft,
 } from "lucide-react";
 import { useSiteData } from "../context/SiteDataContext";
 
@@ -80,14 +81,11 @@ const normalizeDept = (dept = "") => {
 
 const getEntityId = (item) => item?._id ?? item?.id;
 
-// Date Formate
-
 const todayFormatted = new Date().toLocaleDateString("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
 });
-
 
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -103,7 +101,6 @@ const Dashboard = () => {
     pages = {},
     addProperty,
     updateProperty,
-    deleteProperty,
     updateEnquiryStatus,
     addCollectionItem,
     updateCollectionItem,
@@ -127,7 +124,6 @@ const Dashboard = () => {
   const [selectedEnquiryId, setSelectedEnquiryId] = useState(null);
   const [galleryCorridorFilter, setGalleryCorridorFilter] = useState("All");
   const [lightboxItem, setLightboxItem] = useState(null);
-  const [propTypeFilter, setPropTypeFilter] = useState("All");
 
   // Team states connected to SiteDataContext
   const [teamFilter, setTeamFilter] = useState("ALL");
@@ -144,24 +140,23 @@ const Dashboard = () => {
 
   const [navHistory, setNavHistory] = useState(["dashboard"]);
 
-const handleNavChange = (nextTab) => {
-  if (nextTab === activeNav) return;
-  setNavHistory((prev) => [...prev, nextTab]);
-  setActiveNav(nextTab);
-};
+  const handleNavChange = (nextTab) => {
+    if (nextTab === activeNav) return;
+    setNavHistory((prev) => [...prev, nextTab]);
+    setActiveNav(nextTab);
+  };
 
-const handleBack = () => {
-  setNavHistory((prev) => {
-    if (prev.length <= 1) {
-      setActiveNav("dashboard");
-      return ["dashboard"];
-    }
-    const updated = prev.slice(0, -1);
-    setActiveNav(updated[updated.length - 1]);
-    return updated;
-  });
-};
-
+  const handleBack = () => {
+    setNavHistory((prev) => {
+      if (prev.length <= 1) {
+        setActiveNav("dashboard");
+        return ["dashboard"];
+      }
+      const updated = prev.slice(0, -1);
+      setActiveNav(updated[updated.length - 1]);
+      return updated;
+    });
+  };
 
   // Add / Edit Property Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -223,10 +218,10 @@ const handleBack = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("virsaa_admin_token");
+    sessionStorage.removeItem("virsaa_admin_token");
     navigate("/admin/login");
   };
 
-  // Property modal helpers
   const openAddPropertyModal = () => {
     setEditingPropId(null);
     setNewProp({
@@ -240,24 +235,6 @@ const handleBack = () => {
       image:
         "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85",
       description: "",
-    });
-    setIsModalOpen(true);
-  };
-
-  const openEditPropertyModal = (prop) => {
-    setEditingPropId(getEntityId(prop));
-    setNewProp({
-      title: prop.title || "",
-      location: prop.location || "Sector 66, Mohali",
-      corridor: prop.corridor || "Sector 66",
-      category: prop.category || "Luxury Villa",
-      price: prop.price || "",
-      type: prop.type || "For Sale",
-      specs: prop.specs || "4 BHK • 3,100 Sq.Ft.",
-      image:
-        prop.image ||
-        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=85",
-      description: prop.description || "",
     });
     setIsModalOpen(true);
   };
@@ -284,11 +261,6 @@ const handleBack = () => {
 
     setEditingPropId(null);
     setIsModalOpen(false);
-  };
-
-  const handleDeleteProperty = async (id) => {
-    await deleteProperty(id);
-    showToast("Property removed");
   };
 
   const handleStatusChange = (id, nextStatus) => {
@@ -430,7 +402,7 @@ const handleBack = () => {
     setNewService({ title: "", tag: "Advisory", summary: "" });
   };
 
-  // Gallery handlers (supports add & edit for all 15+ items)
+  // Gallery handlers
   const resetGalleryForm = () => {
     setEditingGalleryId(null);
     setNewGalleryItem({
@@ -496,13 +468,10 @@ const handleBack = () => {
     setNewTestimonial({ client: "", location: "Mohali", quote: "" });
   };
 
-  // Dynamic gallery corridor filter list built from SiteDataContext items
   const galleryCorridors = useMemo(() => {
     const unique = Array.from(
       new Set(
-        gallery
-          .map((g) => String(g.corridor || "").trim())
-          .filter(Boolean),
+        gallery.map((g) => String(g.corridor || "").trim()).filter(Boolean),
       ),
     );
     return ["All", ...unique];
@@ -522,6 +491,48 @@ const handleBack = () => {
       return matchesCorridor && matchesSearch;
     });
   }, [gallery, galleryCorridorFilter, searchQuery]);
+
+    const lightboxIndex = useMemo(() => {
+    if (!lightboxItem || !filteredGallery.length) return -1;
+    const targetId = getEntityId(lightboxItem) ?? lightboxItem.id;
+    return filteredGallery.findIndex(
+      (item, idx) => (getEntityId(item) ?? item.id ?? `gal-${idx}`) === targetId
+    );
+  }, [lightboxItem, filteredGallery]);
+
+  const handlePrevImage = useCallback(() => {
+    if (!filteredGallery.length) return;
+    const prevIdx =
+      lightboxIndex <= 0 ? filteredGallery.length - 1 : lightboxIndex - 1;
+    setLightboxItem(filteredGallery[prevIdx]);
+  }, [filteredGallery, lightboxIndex]);
+
+  const handleNextImage = useCallback(() => {
+    if (!filteredGallery.length) return;
+    const nextIdx =
+      lightboxIndex < 0 || lightboxIndex >= filteredGallery.length - 1
+        ? 0
+        : lightboxIndex + 1;
+    setLightboxItem(filteredGallery[nextIdx]);
+  }, [filteredGallery, lightboxIndex]);
+
+  useEffect(() => {
+    if (!lightboxItem) return;
+    const onKeyDown = (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        handlePrevImage();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        handleNextImage();
+      } else if (e.key === "Escape") {
+        setLightboxItem(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightboxItem, handlePrevImage, handleNextImage]);
+
 
   const syncedTeamList = useMemo(() => {
     const list = Array.isArray(team) ? team : [];
@@ -600,74 +611,6 @@ const handleBack = () => {
     });
   }, [enquiries]);
 
-  const filteredProperties = useMemo(() => {
-    return properties.filter((p) => {
-      const matchesCorridor =
-        selectedCorridor === "All Mohali" ||
-        p.corridor === selectedCorridor ||
-        p.location?.toLowerCase().includes(selectedCorridor.toLowerCase());
-      const matchesType =
-        propTypeFilter === "All" || (p.type || "For Sale") === propTypeFilter;
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch =
-        !q ||
-        p.title?.toLowerCase().includes(q) ||
-        p.location?.toLowerCase().includes(q) ||
-        p.category?.toLowerCase().includes(q);
-      return matchesCorridor && matchesType && matchesSearch;
-    });
-  }, [properties, selectedCorridor, propTypeFilter, searchQuery]);
-
-  const combinedPropertyCatalog = useMemo(() => {
-  const galleryAsProperties = (Array.isArray(gallery) ? gallery : []).map(
-    (g, idx) => ({
-      id: g._id ?? g.id ?? `gal-${idx}`,
-      title: g.title || "Showcase Listing",
-      location: g.location || (g.corridor ? `${g.corridor}, Mohali` : "Mohali"),
-      corridor: g.corridor || "Aerocity",
-      category: g.category || "Media Gallery",
-      price: g.price || "On Request",
-      type: g.status || g.tag || "Showcase",
-      specs: g.caption || g.tag || "",
-      image: g.image,
-      sourceType: "gallery",
-      rawGallery: g,
-    })
-  );
-
-  const existingIds = new Set(
-    filteredProperties.map((p) => String(getEntityId(p)))
-  );
-
-  const q = searchQuery.trim().toLowerCase();
-  const filteredGalleryItems = galleryAsProperties.filter((item) => {
-    const matchesCorridor =
-      selectedCorridor === "All Mohali" ||
-      item.corridor === selectedCorridor ||
-      item.location.toLowerCase().includes(selectedCorridor.toLowerCase());
-    const matchesType =
-      propTypeFilter === "All" ||
-      (item.type || "").toLowerCase().includes(propTypeFilter.toLowerCase());
-    const matchesSearch =
-      !q ||
-      item.title.toLowerCase().includes(q) ||
-      item.location.toLowerCase().includes(q) ||
-      item.category.toLowerCase().includes(q);
-    return (
-      !existingIds.has(String(item.id)) &&
-      matchesCorridor &&
-      matchesType &&
-      matchesSearch
-    );
-  });
-
-  return [
-    ...filteredProperties.map((p) => ({ ...p, sourceType: "property" })),
-    ...filteredGalleryItems,
-  ];
-}, [filteredProperties, gallery, selectedCorridor, propTypeFilter, searchQuery]);
-
-
   const filteredEnquiries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return enquiries;
@@ -718,89 +661,78 @@ const handleBack = () => {
   const activeStageObj =
     pipelineStages.find((s) => s.key === hoveredStage) || null;
 
-  const totalViews = useMemo(() => {
-    const sumFromProps = properties.reduce(
-      (acc, p) => acc + (Number(p.views) || 0),
+  const dashboardStats = useMemo(() => {
+    const corridorProperties =
+      selectedCorridor === "All Mohali"
+        ? properties
+        : properties.filter(
+            (p) =>
+              p.corridor === selectedCorridor ||
+              p.location?.toLowerCase().includes(selectedCorridor.toLowerCase()),
+          );
+
+    const corridorGallery =
+      selectedCorridor === "All Mohali"
+        ? gallery
+        : gallery.filter(
+            (g) =>
+              g.corridor === selectedCorridor ||
+              g.location?.toLowerCase().includes(selectedCorridor.toLowerCase()),
+          );
+
+    const totalProperties = corridorGallery.length;
+    const totalEnquiries = enquiries.length;
+    const newEnquiries = enquiries.filter((e) => e.status === "New").length;
+    const convertedLeads = enquiries.filter((e) => e.status === "Closed").length;
+
+    const totalLeads = totalEnquiries;
+
+    const timeframeMultiplier =
+      timeframe === "7 Days"
+        ? 1
+        : timeframe === "30 Days"
+          ? 3.2
+          : timeframe === "90 Days"
+            ? 7.5
+            : 18;
+
+    const propertyViews = corridorProperties.reduce(
+      (sum, p) => sum + (Number(p.views) || 0),
       0,
     );
-    return 660 + sumFromProps;
-  }, [properties]);
+    const websiteViews = Math.round(
+      propertyViews +
+        (totalEnquiries * 25 + gallery.length * 12) * timeframeMultiplier,
+    );
 
+    const newEnquiryPct = totalEnquiries
+      ? Math.round((newEnquiries / totalEnquiries) * 100)
+      : 0;
+    const conversionPct = totalEnquiries
+      ? Math.round((convertedLeads / totalEnquiries) * 100)
+      : 0;
+    const propSharePct = properties.length
+      ? Math.round((totalProperties / properties.length) * 100)
+      : 0;
 
-  const dashboardStats = useMemo(() => {
-    
-  const corridorProperties =
-    selectedCorridor === "All Mohali"
-      ? properties
-      : properties.filter(
-          (p) =>
-            p.corridor === selectedCorridor ||
-            p.location?.toLowerCase().includes(selectedCorridor.toLowerCase())
-        );
-
-const corridorGallery =
-  selectedCorridor === "All Mohali"
-    ? gallery
-    : gallery.filter(
-        (g) =>
-          g.corridor === selectedCorridor ||
-          g.location?.toLowerCase().includes(selectedCorridor.toLowerCase())
-      );
-
-const totalProperties = corridorGallery.length;
-  const totalEnquiries = enquiries.length;
-  const newEnquiries = enquiries.filter((e) => e.status === "New").length;
-  const convertedLeads = enquiries.filter((e) => e.status === "Closed").length;
-
-  const totalLeads = totalEnquiries;
-
-  // Dynamic views: property views + enquiries + gallery weightage (timeframe multiplier)
-  const timeframeMultiplier =
-    timeframe === "7 Days"
-      ? 1
-      : timeframe === "30 Days"
-        ? 3.2
-        : timeframe === "90 Days"
-          ? 7.5
-          : 18;
-
-  const propertyViews = corridorProperties.reduce(
-    (sum, p) => sum + (Number(p.views) || 0),
-    0
-  );
-  const websiteViews = Math.round(
-    propertyViews + (totalEnquiries * 25 + gallery.length * 12) * timeframeMultiplier
-  );
-
-  const newEnquiryPct = totalEnquiries
-    ? Math.round((newEnquiries / totalEnquiries) * 100)
-    : 0;
-  const conversionPct = totalEnquiries
-    ? Math.round((convertedLeads / totalEnquiries) * 100)
-    : 0;
-  const propSharePct = properties.length
-    ? Math.round((totalProperties / properties.length) * 100)
-    : 0;
-
-  return {
-    totalProperties,
-    totalLeads,
-    newEnquiries,
-    websiteViews,
-    propSharePct,
-    conversionPct,
-    newEnquiryPct,
-    galleryCount: gallery.length,
-  };
-}, [properties, enquiries, gallery, selectedCorridor, timeframe]);
-
+    return {
+      totalProperties,
+      totalLeads,
+      newEnquiries,
+      websiteViews,
+      propSharePct,
+      conversionPct,
+      newEnquiryPct,
+      galleryCount: gallery.length,
+    };
+  }, [properties, enquiries, gallery, selectedCorridor, timeframe]);
 
   return (
-    <div className="flex min-h-screen bg-[#FAF8F4] font-sans text-[#1C1917] selection:bg-[#EA580C] selection:text-white">
+    <div className="flex min-h-dvh w-full overflow-x-clip bg-[#FAF8F4] font-sans text-[#1C1917] selection:bg-[#EA580C] selection:text-white">
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-2xl border border-orange-400/35 bg-[#1C1917] px-4 py-3 text-xs font-semibold text-white shadow-xl">
+        <div className="fixed bottom-4 left-4 right-4 z-50 flex items-center justify-center gap-2 rounded-2xl border border-orange-400/35 bg-[#1C1917] px-4 py-3 text-xs font-semibold text-white shadow-xl sm:bottom-5 sm:left-auto sm:right-5 sm:justify-start">
           <CheckCircle2 size={16} className="shrink-0 text-[#F97316]" />
-          <span>{toast}</span>
+          <span className="truncate">{toast}</span>
         </div>
       )}
 
@@ -813,13 +745,13 @@ const totalProperties = corridorGallery.length;
 
       {/* LEFT SIDEBAR */}
       <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen w-64 shrink-0 flex-col justify-between bg-gradient-to-b from-[#1C1410] via-[#241913] to-[#160F0C] text-white shadow-2xl transition-transform duration-300 lg:sticky ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-64 shrink-0 flex-col justify-between overflow-hidden bg-gradient-to-b from-[#1C1410] via-[#241913] to-[#160F0C] text-white shadow-2xl transition-transform duration-300 lg:sticky lg:top-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
       >
         <div className="px-4 pb-2 pt-4">
           <div className="flex items-center justify-between rounded-2xl border border-orange-200/80 bg-white p-3 text-[#1C1917] shadow-sm">
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <svg viewBox="0 0 48 36" className="h-8 w-10 shrink-0" fill="none">
                 <path
                   d="M4 28 L24 6 L44 28"
@@ -842,14 +774,14 @@ const totalProperties = corridorGallery.length;
                   fill="#F97316"
                 />
               </svg>
-              <div>
-                <p className="font-serif text-lg font-bold leading-none">
+              <div className="min-w-0">
+                <p className="truncate font-serif text-lg font-bold leading-none">
                   <span className="text-[#EA580C]">V</span>irsaa
                 </p>
-                <p className="font-serif text-xs font-semibold leading-tight text-[#EA580C]">
+                <p className="truncate font-serif text-xs font-semibold leading-tight text-[#EA580C]">
                   Properties
                 </p>
-                <p className="mt-0.5 text-[9px] italic leading-none text-stone-500">
+                <p className="mt-0.5 truncate text-[9px] italic leading-none text-stone-500">
                   Build Better. Live Better.
                 </p>
               </div>
@@ -858,14 +790,15 @@ const totalProperties = corridorGallery.length;
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="rounded-lg p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-800 lg:hidden"
+              className="shrink-0 cursor-pointer rounded-lg p-1 text-stone-500 hover:bg-stone-100 hover:text-stone-800 lg:hidden"
+              aria-label="Close sidebar"
             >
               <X size={18} />
             </button>
           </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-2">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeNav === item.id;
@@ -874,27 +807,30 @@ const totalProperties = corridorGallery.length;
                 key={item.id}
                 type="button"
                 onClick={() => {
-  handleNavChange(item.id);
-  setSidebarOpen(false);
-}}
-
+                  handleNavChange(item.id);
+                  setSidebarOpen(false);
+                }}
                 className={`flex w-full cursor-pointer items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
                   isActive
                     ? "bg-gradient-to-r from-[#EA580C] to-[#F97316] font-bold text-white shadow-md shadow-orange-600/20"
                     : "text-white/80 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <span className="flex items-center gap-3">
+                <span className="flex min-w-0 items-center gap-3">
                   <Icon
                     size={18}
-                    className={isActive ? "text-white" : "text-[#FDBA74]"}
+                    className={`shrink-0 ${
+                      isActive ? "text-white" : "text-[#FDBA74]"
+                    }`}
                   />
-                  <span>{item.label}</span>
+                  <span className="truncate">{item.label}</span>
                 </span>
                 {item.expandable && (
                   <ChevronRight
                     size={15}
-                    className={isActive ? "text-white" : "text-white/50"}
+                    className={`shrink-0 ${
+                      isActive ? "text-white" : "text-white/50"
+                    }`}
                   />
                 )}
               </button>
@@ -907,7 +843,7 @@ const totalProperties = corridorGallery.length;
             <img
               src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=200&q=80"
               alt="Admin Avatar"
-              className="h-9 w-9 rounded-full border-2 border-[#F97316] object-cover"
+              className="h-9 w-9 shrink-0 rounded-full border-2 border-[#F97316] object-cover"
             />
             <div className="min-w-0">
               <p className="truncate text-xs font-bold text-white">
@@ -922,7 +858,7 @@ const totalProperties = corridorGallery.length;
             onClick={handleLogout}
             className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm font-medium text-white/85 transition hover:bg-white/10 hover:text-white"
           >
-            <LogOut size={17} />
+            <LogOut size={17} className="shrink-0" />
             <span>Logout</span>
           </button>
         </div>
@@ -930,33 +866,33 @@ const totalProperties = corridorGallery.length;
 
       {/* RIGHT WORKSPACE */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-stone-200/80 bg-[#FAF8F4]/90 px-4 py-3.5 backdrop-blur-md sm:px-7">
-          <div className="flex max-w-md flex-1 items-center gap-3">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-2.5 border-b border-stone-200/80 bg-[#FAF8F4]/95 px-3.5 py-3 backdrop-blur-md sm:gap-4 sm:px-7 sm:py-3.5">
+          <div className="flex min-w-0 max-w-md flex-1 items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="rounded-xl border border-stone-200 bg-white p-2 text-[#1C1917] transition hover:border-[#EA580C] lg:hidden"
+              className="shrink-0 cursor-pointer rounded-xl border border-stone-200 bg-white p-2 text-[#1C1917] transition hover:border-[#EA580C] lg:hidden"
               aria-label="Open menu"
             >
               <Menu size={20} />
             </button>
 
-            <div className="flex w-full items-center gap-2.5 rounded-2xl border border-stone-200/90 bg-white px-3.5 py-2 shadow-2xs transition focus-within:border-[#EA580C] focus-within:ring-4 focus-within:ring-[#EA580C]/10">
+            <div className="flex w-full min-w-0 items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-3 py-2 shadow-2xs transition focus-within:border-[#EA580C] focus-within:ring-4 focus-within:ring-[#EA580C]/10 sm:px-3.5">
               <Search size={17} className="shrink-0 text-stone-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search Mohali properties, Aerocity, Sec 66..."
-                className="w-full bg-transparent text-sm text-[#1C1917] outline-none placeholder:text-stone-400"
+                placeholder="Search Mohali, Aerocity..."
+                className="w-full min-w-0 bg-transparent text-xs text-[#1C1917] outline-none placeholder:text-stone-400 sm:text-sm"
               />
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/"
-              className="hidden items-center gap-1 rounded-2xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-bold text-[#1C1917] transition hover:border-[#EA580C] hover:text-[#EA580C] sm:inline-flex"
+              className="hidden items-center gap-1 whitespace-nowrap rounded-2xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-bold text-[#1C1917] transition hover:border-[#EA580C] hover:text-[#EA580C] md:inline-flex"
             >
               <span>View Website</span>
               <ArrowUpRight size={14} />
@@ -965,16 +901,17 @@ const totalProperties = corridorGallery.length;
             <button
               type="button"
               onClick={openAddPropertyModal}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-[#C2410C] hover:to-[#EA580C]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-3 py-2 text-xs font-bold text-white shadow-md shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-[#C2410C] hover:to-[#EA580C] sm:px-4 sm:py-2.5"
             >
               <Plus size={15} />
-              <span>Add Property</span>
+              <span className="hidden sm:inline">Add Property</span>
+              <span className="sm:hidden">Add</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleNavChange("enquiries")}
-              className="relative cursor-pointer rounded-2xl border border-stone-200/90 bg-white p-2.5 text-[#1C1917] shadow-2xs transition hover:border-[#EA580C]"
+              className="relative shrink-0 cursor-pointer rounded-2xl border border-stone-200/90 bg-white p-2 text-[#1C1917] shadow-2xs transition hover:border-[#EA580C] sm:p-2.5"
               aria-label="Notifications"
             >
               <Bell size={18} />
@@ -983,40 +920,35 @@ const totalProperties = corridorGallery.length;
               </span>
             </button>
 
-           <div className="hidden items-center gap-2 rounded-2xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs md:flex">
-  <Calendar size={15} className="text-[#EA580C]" />
-  <span>{todayFormatted}</span>
-</div>
-
+            <div className="hidden items-center gap-2 whitespace-nowrap rounded-2xl border border-stone-200/90 bg-white px-3.5 py-2 text-xs font-semibold text-[#1C1917] shadow-2xs xl:flex">
+              <Calendar size={15} className="text-[#EA580C]" />
+              <span>{todayFormatted}</span>
+            </div>
           </div>
         </header>
 
+        <main className="mx-auto w-full min-w-0 max-w-[1380px] space-y-5 p-4 sm:space-y-6 sm:p-7">
+          {activeNav !== "dashboard" && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-[#1C1917] shadow-2xs transition hover:border-[#EA580C] hover:bg-[#FFF7ED] hover:text-[#EA580C]"
+              >
+                <ArrowLeft size={16} />
+                <span>Back</span>
+              </button>
 
-        <main className="mx-auto w-full max-w-[1380px] space-y-6 p-4 sm:p-7">
-
- {activeNav !== "dashboard" && (
-  <div className="flex items-center justify-between">
-    <button
-      type="button"
-      onClick={handleBack}
-      className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-[#1C1917] shadow-2xs transition hover:border-[#EA580C] hover:bg-[#FFF7ED] hover:text-[#EA580C]"
-    >
-      <ArrowLeft size={16} />
-      <span>Back</span>
-    </button>
-
-    <span className="text-xs font-semibold capitalize text-stone-500">
-      Dashboard / <span className="text-[#EA580C]">{activeNav}</span>
-    </span>
-  </div>
-)}
-
-
+              <span className="text-xs font-semibold capitalize text-stone-500">
+                Dashboard / <span className="text-[#EA580C]">{activeNav}</span>
+              </span>
+            </div>
+          )}
 
           {/* 1. DASHBOARD OVERVIEW PAGE */}
           {activeNav === "dashboard" && (
             <>
-              <section className="group relative flex min-h-[210px] items-center overflow-hidden rounded-3xl border border-stone-200/90 bg-[#1C1410] text-white shadow-md">
+              <section className="group relative flex min-h-[200px] items-center overflow-hidden rounded-3xl border border-stone-200/90 bg-[#1C1410] text-white shadow-md sm:min-h-[220px]">
                 <img
                   src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1600&q=85"
                   alt="Virsaa Mohali Villa"
@@ -1029,10 +961,10 @@ const totalProperties = corridorGallery.length;
                       "linear-gradient(95deg, rgba(22,14,10,0.92) 0%, rgba(22,14,10,0.72) 55%, rgba(22,14,10,0.32) 100%)",
                   }}
                 />
-                <div className="relative z-10 max-w-2xl px-6 py-7 sm:px-9">
-                  <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-orange-300/35 bg-white/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FDBA74] backdrop-blur-md">
-                    <Sparkles size={12} className="text-[#F97316]" />
-                    <span>Mohali Executive Studio</span>
+                <div className="relative z-10 max-w-2xl px-5 py-6 sm:px-9 sm:py-7">
+                  <div className="mb-3 inline-flex max-w-full items-center gap-1.5 rounded-full border border-orange-300/35 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-[#FDBA74] backdrop-blur-md sm:px-3.5 sm:text-[11px]">
+                    <Sparkles size={12} className="shrink-0 text-[#F97316]" />
+                    <span className="truncate">Mohali Executive Studio</span>
                   </div>
                   <h1 className="font-serif text-2xl font-bold tracking-tight sm:text-4xl">
                     Welcome Back,{" "}
@@ -1064,11 +996,11 @@ const totalProperties = corridorGallery.length;
                 </div>
               </section>
 
-                            {/* 4 KPI CARDS */}
+              {/* 4 KPI CARDS */}
               <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div
                   onClick={() => handleNavChange("properties")}
-                  className="group relative cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
+                  className="group relative min-w-0 cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
                 >
                   <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#EA580C] to-[#F97316]" />
                   <div className="flex items-start justify-between">
@@ -1096,7 +1028,7 @@ const totalProperties = corridorGallery.length;
 
                 <div
                   onClick={() => handleNavChange("leads")}
-                  className="group relative cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
+                  className="group relative min-w-0 cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
                 >
                   <span className="absolute inset-x-0 top-0 h-1 bg-[#1C1917]" />
                   <div className="flex items-start justify-between">
@@ -1124,7 +1056,7 @@ const totalProperties = corridorGallery.length;
 
                 <div
                   onClick={() => handleNavChange("enquiries")}
-                  className="group relative cursor-pointer overflow-hidden rounded-3xl border border-orange-200/90 bg-gradient-to-br from-[#FFF7ED] via-white to-[#FAF8F4] p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
+                  className="group relative min-w-0 cursor-pointer overflow-hidden rounded-3xl border border-orange-200/90 bg-gradient-to-br from-[#FFF7ED] via-white to-[#FAF8F4] p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
                 >
                   <span className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#F97316] to-amber-500" />
                   <div className="flex items-start justify-between">
@@ -1152,7 +1084,7 @@ const totalProperties = corridorGallery.length;
 
                 <div
                   onClick={() => handleNavChange("media")}
-                  className="group relative cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
+                  className="group relative min-w-0 cursor-pointer overflow-hidden rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-lg"
                 >
                   <span className="absolute inset-x-0 top-0 h-1 bg-emerald-600" />
                   <div className="flex items-start justify-between">
@@ -1179,13 +1111,12 @@ const totalProperties = corridorGallery.length;
                 </div>
               </section>
 
-
               {/* AREA TREND + CIRCULAR LEAD PIPELINE */}
               <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-                <div className="flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-7">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6 lg:col-span-7">
+                  <div className="mb-3 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h2 className="text-base font-bold text-[#1C1917]">
                           Mohali Listing &amp; Lead Momentum
                         </h2>
@@ -1201,13 +1132,13 @@ const totalProperties = corridorGallery.length;
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-1 rounded-xl border border-stone-200 bg-[#FAF8F4] p-1">
+                    <div className="flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-stone-200 bg-[#FAF8F4] p-1">
                       {Object.keys(CHART_SERIES).map((tf) => (
                         <button
                           key={tf}
                           type="button"
                           onClick={() => setTimeframe(tf)}
-                          className={`cursor-pointer rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                             timeframe === tf
                               ? "bg-[#EA580C] text-white shadow-2xs"
                               : "text-stone-600 hover:text-[#1C1917]"
@@ -1222,7 +1153,7 @@ const totalProperties = corridorGallery.length;
                   <div className="mt-2">
                     <svg
                       viewBox={`0 0 ${chartGeometry.width} ${chartGeometry.height}`}
-                      className="h-40 w-full overflow-visible"
+                      className="h-36 w-full overflow-visible sm:h-40"
                     >
                       <defs>
                         <linearGradient
@@ -1304,14 +1235,14 @@ const totalProperties = corridorGallery.length;
                       })}
                     </svg>
 
-                    <div className="mt-1 flex items-center justify-between px-4">
+                    <div className="mt-1 flex items-center justify-between gap-1 px-1 sm:px-4">
                       {DAYS.map((day, idx) => (
                         <button
                           key={day}
                           type="button"
                           onMouseEnter={() => setHoveredDayIdx(idx)}
                           onClick={() => setHoveredDayIdx(idx)}
-                          className={`cursor-pointer rounded-md px-2 py-0.5 text-[11px] font-bold transition ${
+                          className={`cursor-pointer rounded-md px-1.5 py-0.5 text-[10px] font-bold transition sm:px-2 sm:text-[11px] ${
                             hoveredDayIdx === idx
                               ? "bg-[#FFF7ED] text-[#EA580C]"
                               : "text-stone-500 hover:text-[#1C1917]"
@@ -1324,8 +1255,8 @@ const totalProperties = corridorGallery.length;
                   </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-5">
-                  <div className="mb-3 flex items-center justify-between">
+                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6 lg:col-span-5">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="text-base font-bold text-[#1C1917]">
                         Lead Pipeline Status
@@ -1398,7 +1329,7 @@ const totalProperties = corridorGallery.length;
                             key={stage.key}
                             onMouseEnter={() => setHoveredStage(stage.key)}
                             onMouseLeave={() => setHoveredStage(null)}
-                            className={`cursor-pointer rounded-2xl border p-3 transition-all ${
+                            className={`min-w-0 cursor-pointer rounded-2xl border p-3 transition-all ${
                               isHovered
                                 ? "border-[#EA580C] bg-[#FFF7ED]/70 shadow-2xs"
                                 : "border-stone-200/80 bg-[#FAF8F4]"
@@ -1406,7 +1337,7 @@ const totalProperties = corridorGallery.length;
                           >
                             <div className="flex items-center justify-between gap-1">
                               <span
-                                className={`h-2.5 w-2.5 rounded-full ${stage.dotClass}`}
+                                className={`h-2.5 w-2.5 shrink-0 rounded-full ${stage.dotClass}`}
                               />
                               <span className="text-xs font-extrabold text-[#1C1917]">
                                 {stage.pct}%
@@ -1429,11 +1360,11 @@ const totalProperties = corridorGallery.length;
 
               {/* RECENT PROPERTIES + ENQUIRIES */}
               <section className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-                <div className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6 xl:col-span-8">
+                <div className="min-w-0 rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6 xl:col-span-8">
                   <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h2 className="flex items-center gap-2 text-base font-bold text-[#1C1917]">
-                        <Home size={18} className="text-[#EA580C]" />
+                        <Home size={18} className="shrink-0 text-[#EA580C]" />
                         <span>Recent Properties ({selectedCorridor})</span>
                       </h2>
                       <p className="text-xs text-stone-500">
@@ -1450,60 +1381,66 @@ const totalProperties = corridorGallery.length;
                     </button>
                   </div>
 
-                  
-
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-  {gallery.slice(0, 3).map((item, idx) => {
-    const itemId = getEntityId(item) ?? item.id ?? `gal-recent-${idx}`;
-    return (
-      <div
-        key={itemId}
-        onClick={() => handleNavChange("media")}
-        className="group cursor-pointer overflow-hidden rounded-2xl border border-stone-200/90 bg-[#FAF8F4] transition-all hover:border-[#EA580C] hover:bg-white hover:shadow-lg"
-      >
-        <div className="relative h-40 overflow-hidden">
-          <img
-            src={item.image}
-            alt={item.title}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-          <span className="absolute right-2.5 top-2.5 rounded-full bg-[#1C1917]/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow">
-            {item.status || item.tag || "Showcase"}
-          </span>
-        </div>
-        <div className="p-3.5">
-          <h3 className="truncate text-sm font-bold text-[#1C1917]">
-            {item.title}
-          </h3>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-stone-500">
-            <MapPin size={12} className="shrink-0 text-[#EA580C]" />
-            <span>
-              {item.location ||
-                (item.corridor ? `${item.corridor}, Mohali` : "Mohali")}
-            </span>
-          </p>
-          <div className="mt-3 flex items-center justify-between border-t border-stone-200/70 pt-2.5">
-            <span className="text-sm font-extrabold text-[#EA580C]">
-              {item.price || "On Request"}
-            </span>
-            <span className="flex items-center gap-1 text-[11px] text-stone-400">
-              <Eye size={12} /> {item.views ?? 100}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  })}
-</div>
-
+                    {gallery.slice(0, 3).map((item, idx) => {
+                      const itemId =
+                        getEntityId(item) ?? item.id ?? `gal-recent-${idx}`;
+                      return (
+                        <div
+                          key={itemId}
+                          onClick={() => handleNavChange("media")}
+                          className="group min-w-0 cursor-pointer overflow-hidden rounded-2xl border border-stone-200/90 bg-[#FAF8F4] transition-all hover:border-[#EA580C] hover:bg-white hover:shadow-lg"
+                        >
+                          <div className="relative h-40 overflow-hidden">
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                            <span className="absolute right-2.5 top-2.5 rounded-full bg-[#1C1917]/90 px-2.5 py-0.5 text-[10px] font-bold text-white shadow">
+                              {item.status || item.tag || "Showcase"}
+                            </span>
+                          </div>
+                          <div className="p-3.5">
+                            <h3 className="truncate text-sm font-bold text-[#1C1917]">
+                              {item.title}
+                            </h3>
+                            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-stone-500">
+                              <MapPin
+                                size={12}
+                                className="shrink-0 text-[#EA580C]"
+                              />
+                              <span className="truncate">
+                                {item.location ||
+                                  (item.corridor
+                                    ? `${item.corridor}, Mohali`
+                                    : "Mohali")}
+                              </span>
+                            </p>
+                            <div className="mt-3 flex items-center justify-between border-t border-stone-200/70 pt-2.5">
+                              <span className="text-sm font-extrabold text-[#EA580C]">
+                                {item.price || "On Request"}
+                              </span>
+                              <span className="flex items-center gap-1 text-[11px] text-stone-400">
+                                <Eye size={12} /> {item.views ?? 100}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                <div className="flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6 xl:col-span-4">
+                <div className="flex min-w-0 flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-4 shadow-2xs sm:p-6 xl:col-span-4">
                   <div>
                     <div className="mb-4 flex items-center justify-between">
                       <div>
                         <h2 className="flex items-center gap-2 text-base font-bold text-[#1C1917]">
-                          <PhoneCall size={17} className="text-[#EA580C]" />
+                          <PhoneCall
+                            size={17}
+                            className="shrink-0 text-[#EA580C]"
+                          />
                           <span>Recent Enquiries</span>
                         </h2>
                         <p className="text-xs text-stone-500">
@@ -1546,7 +1483,7 @@ const totalProperties = corridorGallery.length;
                             onChange={(e) =>
                               handleStatusChange(enq.id, e.target.value)
                             }
-                            className={`cursor-pointer rounded-full border px-2 py-1 text-[10px] font-bold outline-none ${
+                            className={`shrink-0 cursor-pointer rounded-full border px-2 py-1 text-[10px] font-bold outline-none ${
                               STATUS_STYLES[enq.status] || ""
                             }`}
                           >
@@ -1565,119 +1502,126 @@ const totalProperties = corridorGallery.length;
           )}
 
           {/* 2. PROPERTIES CATALOG PAGE */}
-{activeNav === "properties" && (
-  <section className="space-y-6">
-    <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs">
-      <div>
-        <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
-          Inventory &amp; Listings
-        </span>
-        <h1 className="mt-1 font-serif text-3xl font-bold">
-          Mohali Properties Catalog ({gallery.length})
-        </h1>
-      </div>
+          {activeNav === "properties" && (
+            <section className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
+                    Inventory &amp; Listings
+                  </span>
+                  <h1 className="mt-1 font-serif text-2xl font-bold sm:text-3xl">
+                    Mohali Properties Catalog ({gallery.length})
+                  </h1>
+                </div>
 
-      <button
-        type="button"
-        onClick={openAddPropertyModal}
-        className="cursor-pointer rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-4 py-2 text-xs font-bold text-white shadow-sm"
-      >
-        + New Listing
-      </button>
-    </div>
-
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-      {gallery.map((g, idx) => {
-        const gId = getEntityId(g) ?? g.id ?? `gal-${idx}`;
-        return (
-          <article
-            key={gId}
-            className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs transition hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-xl"
-          >
-            <div className="relative h-52 overflow-hidden">
-              <img
-                src={g.image}
-                alt={g.title}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <span className="absolute bottom-3 left-3 rounded-xl bg-[#EA580C] px-3.5 py-1 text-sm font-bold text-white shadow">
-                {g.price || "On Request"}
-              </span>
-              {g.status && (
-                <span className="absolute right-3 top-3 rounded-full bg-[#1C1917]/90 px-3 py-1 text-[10px] font-bold text-white">
-                  {g.status}
-                </span>
-              )}
-
-              <div className="absolute left-3 top-3 flex items-center gap-1.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditingGalleryId(gId);
-                    setNewGalleryItem({
-                      title: g.title || "",
-                      category: g.category || "Villas & Kothis",
-                      corridor: g.corridor || "Aerocity",
-                      tag: g.tag || "Showcase",
-                      status: g.status || "Ready to Move",
-                      image: g.image || "",
-                      caption: g.caption || "",
-                    });
-                    handleNavChange("media");
-                  }}
-                  title="Edit"
-                  className="cursor-pointer rounded-xl bg-white/95 p-2 text-stone-700 shadow hover:bg-[#EA580C] hover:text-white"
+                  onClick={openAddPropertyModal}
+                  className="w-full cursor-pointer rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-4 py-2.5 text-xs font-bold text-white shadow-sm sm:w-auto sm:py-2"
                 >
-                  <Edit3 size={14} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    deleteCollectionItem("gallery", gId);
-                    if (editingGalleryId === gId) resetGalleryForm();
-                    showToast("Removed from gallery");
-                  }}
-                  title="Delete"
-                  className="cursor-pointer rounded-xl bg-white/95 p-2 text-red-600 shadow hover:bg-red-600 hover:text-white"
-                >
-                  <Trash2 size={14} />
+                  + New Listing
                 </button>
               </div>
-            </div>
 
-            <div className="p-5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-                {g.category || "Curated Residence"}
-              </span>
-              <h3 className="mt-1 font-serif text-xl font-bold">
-                {g.title}
-              </h3>
-              <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
-                <MapPin size={13} className="text-[#EA580C]" />
-                <span>{g.location || (g.corridor ? `${g.corridor}, Mohali` : "Mohali")}</span>
-              </p>
-              {(g.caption || g.tag) && (
-                <p className="mt-2 text-xs font-semibold text-stone-600">
-                  {g.caption || g.tag}
-                </p>
-              )}
-            </div>
-          </article>
-        );
-      })}
-    </div>
-  </section>
-)}
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {gallery.map((g, idx) => {
+                  const gId = getEntityId(g) ?? g.id ?? `gal-${idx}`;
+                  return (
+                    <article
+                      key={gId}
+                      className="group min-w-0 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs transition hover:-translate-y-1 hover:border-[#EA580C] hover:shadow-xl"
+                    >
+                      <div className="relative h-52 overflow-hidden">
+                        <img
+                          src={g.image}
+                          alt={g.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <span className="absolute bottom-3 left-3 rounded-xl bg-[#EA580C] px-3.5 py-1 text-sm font-bold text-white shadow">
+                          {g.price || "On Request"}
+                        </span>
+                        {g.status && (
+                          <span className="absolute right-3 top-3 rounded-full bg-[#1C1917]/90 px-3 py-1 text-[10px] font-bold text-white">
+                            {g.status}
+                          </span>
+                        )}
 
+                        <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditingGalleryId(gId);
+                              setNewGalleryItem({
+                                title: g.title || "",
+                                category: g.category || "Villas & Kothis",
+                                corridor: g.corridor || "Aerocity",
+                                tag: g.tag || "Showcase",
+                                status: g.status || "Ready to Move",
+                                image: g.image || "",
+                                caption: g.caption || "",
+                              });
+                              handleNavChange("media");
+                            }}
+                            title="Edit"
+                            className="cursor-pointer rounded-xl bg-white/95 p-2 text-stone-700 shadow hover:bg-[#EA580C] hover:text-white"
+                          >
+                            <Edit3 size={14} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              deleteCollectionItem("gallery", gId);
+                              if (editingGalleryId === gId) resetGalleryForm();
+                              showToast("Removed from gallery");
+                            }}
+                            title="Delete"
+                            className="cursor-pointer rounded-xl bg-white/95 p-2 text-red-600 shadow hover:bg-red-600 hover:text-white"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="p-5">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+                          {g.category || "Curated Residence"}
+                        </span>
+                        <h3 className="mt-1 font-serif text-xl font-bold">
+                          {g.title}
+                        </h3>
+                        <p className="mt-1 flex items-center gap-1.5 text-xs text-stone-500">
+                          <MapPin
+                            size={13}
+                            className="shrink-0 text-[#EA580C]"
+                          />
+                          <span>
+                            {g.location ||
+                              (g.corridor
+                                ? `${g.corridor}, Mohali`
+                                : "Mohali")}
+                          </span>
+                        </p>
+                        {(g.caption || g.tag) && (
+                          <p className="mt-2 text-xs font-semibold text-stone-600">
+                            {g.caption || g.tag}
+                          </p>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* 3. LEADS KANBAN BOARD PAGE */}
           {activeNav === "leads" && (
             <section className="space-y-5">
-              <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-2xs">
+              <div className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-2xs sm:p-6">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-[#EA580C]">
                   Sales Funnel
                 </span>
-                <h1 className="mt-1 font-serif text-3xl font-bold">
+                <h1 className="mt-1 font-serif text-2xl font-bold sm:text-3xl">
                   Leads Kanban Board ({filteredEnquiries.length})
                 </h1>
                 <p className="mt-1 text-xs text-stone-500">
@@ -1694,7 +1638,7 @@ const totalProperties = corridorGallery.length;
                   return (
                     <div
                       key={stage}
-                      className="flex flex-col rounded-3xl border border-stone-200 bg-white p-4 shadow-2xs"
+                      className="flex min-w-0 flex-col rounded-3xl border border-stone-200 bg-white p-4 shadow-2xs"
                     >
                       <div className="mb-3 flex items-center justify-between border-b border-stone-100 pb-3">
                         <span
@@ -1736,7 +1680,7 @@ const totalProperties = corridorGallery.length;
                               <p className="mt-2.5 text-xs font-medium text-stone-700">
                                 {lead.project}
                               </p>
-                              <div className="mt-3 flex items-center justify-between border-t border-stone-200/70 pt-2.5">
+                              <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-200/70 pt-2.5">
                                 <span className="text-[10px] font-bold uppercase text-stone-400">
                                   Move to:
                                 </span>
@@ -1767,7 +1711,7 @@ const totalProperties = corridorGallery.length;
           {/* 4. ENQUIRIES SPLIT INBOX PAGE */}
           {activeNav === "enquiries" && (
             <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs lg:col-span-5">
+              <div className="min-w-0 rounded-3xl border border-stone-200 bg-white p-4 shadow-2xs sm:p-5 lg:col-span-5">
                 <h2 className="font-serif text-2xl font-bold">
                   Client Inbox ({filteredEnquiries.length})
                 </h2>
@@ -1783,7 +1727,7 @@ const totalProperties = corridorGallery.length;
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedEnquiryId(item.id)}
-                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl p-3.5 text-left transition ${
+                        className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl p-3 text-left transition sm:p-3.5 ${
                           selected
                             ? "bg-[#FFF7ED] ring-1 ring-[#EA580C]"
                             : "hover:bg-[#FAF8F4]"
@@ -1815,18 +1759,18 @@ const totalProperties = corridorGallery.length;
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8 lg:col-span-7">
+              <div className="min-w-0 rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-8 lg:col-span-7">
                 {activeEnquiry ? (
                   <div className="space-y-6">
                     <div className="flex flex-wrap items-start justify-between gap-4 border-b border-stone-100 pb-5">
-                      <div className="flex items-center gap-3.5">
+                      <div className="flex min-w-0 items-center gap-3.5">
                         <div
-                          className={`flex h-14 w-14 items-center justify-center rounded-2xl text-base font-bold ${activeEnquiry.avatarClass}`}
+                          className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-base font-bold ${activeEnquiry.avatarClass}`}
                         >
                           {activeEnquiry.initials}
                         </div>
-                        <div>
-                          <h3 className="font-serif text-2xl font-bold">
+                        <div className="min-w-0">
+                          <h3 className="truncate font-serif text-xl font-bold sm:text-2xl">
                             {activeEnquiry.name}
                           </h3>
                           <p className="text-xs text-stone-500">
@@ -1850,15 +1794,15 @@ const totalProperties = corridorGallery.length;
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="rounded-2xl bg-[#FAF8F4] p-4">
+                      <div className="min-w-0 rounded-2xl bg-[#FAF8F4] p-4">
                         <p className="text-[11px] font-bold uppercase text-stone-400">
                           Email Address
                         </p>
-                        <p className="mt-1 text-sm font-semibold">
+                        <p className="mt-1 break-all text-sm font-semibold">
                           {activeEnquiry.email}
                         </p>
                       </div>
-                      <div className="rounded-2xl bg-[#FAF8F4] p-4">
+                      <div className="min-w-0 rounded-2xl bg-[#FAF8F4] p-4">
                         <p className="text-[11px] font-bold uppercase text-stone-400">
                           Phone Number
                         </p>
@@ -1887,7 +1831,7 @@ const totalProperties = corridorGallery.length;
           {/* 5. OUR TEAM PAGE */}
           {activeNav === "team" && (
             <section className="space-y-8 text-[#1C1917]">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-7">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-7">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="inline-block rounded-full bg-[#FFF7ED] px-3 py-1 text-[11px] font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
@@ -1960,7 +1904,7 @@ const totalProperties = corridorGallery.length;
                         experience: e.target.value,
                       })
                     }
-                    placeholder="Experience (e.g. 10+ Years in Real Estate Advisory)"
+                    placeholder="Experience (e.g. 10+ Years)"
                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#EA580C]"
                   />
 
@@ -1973,7 +1917,7 @@ const totalProperties = corridorGallery.length;
                         coreFocus: e.target.value,
                       })
                     }
-                    placeholder="Core Focus (e.g. Residential & Commercial Strategy)"
+                    placeholder="Core Focus"
                     className="rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#EA580C] lg:col-span-2"
                   />
 
@@ -2010,13 +1954,13 @@ const totalProperties = corridorGallery.length;
               </div>
 
               {/* SUB-SECTION 1: LEADERSHIP */}
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-8">
                 <div className="flex flex-col justify-between gap-4 border-b border-stone-200/80 pb-6 md:flex-row md:items-end">
                   <div>
                     <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
                       LEADERSHIP
                     </span>
-                    <h2 className="mt-2.5 font-serif text-3xl font-bold text-[#1C1917] sm:text-4xl">
+                    <h2 className="mt-2.5 font-serif text-2xl font-bold text-[#1C1917] sm:text-4xl">
                       Guided By{" "}
                       <span className="italic text-[#EA580C]">Experience</span>
                     </h2>
@@ -2031,7 +1975,7 @@ const totalProperties = corridorGallery.length;
                   {leadershipMembers.map((member, index) => (
                     <div
                       key={member.id}
-                      className="flex flex-col overflow-hidden rounded-3xl border border-orange-200/90 bg-[#FAF8F4] shadow-xs sm:flex-row"
+                      className="flex min-w-0 flex-col overflow-hidden rounded-3xl border border-orange-200/90 bg-[#FAF8F4] shadow-xs sm:flex-row"
                     >
                       <div className="relative h-60 w-full shrink-0 sm:h-auto sm:w-48">
                         <img
@@ -2044,9 +1988,9 @@ const totalProperties = corridorGallery.length;
                         </span>
                       </div>
 
-                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                      <div className="flex min-w-0 flex-1 flex-col justify-between p-5 sm:p-6">
                         <div>
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
                             <span className="inline-block rounded-md bg-[#FFF7ED] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[1.6px] text-[#EA580C] ring-1 ring-orange-200">
                               {member.role}
                             </span>
@@ -2100,8 +2044,8 @@ const totalProperties = corridorGallery.length;
               </div>
 
               {/* SUB-SECTION 2: FILTERABLE TEAM DIRECTORY */}
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs sm:p-8">
-                <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-8">
+                <div className="flex flex-wrap items-center justify-center gap-2">
                   {["ALL", "LEADERSHIP", "SALES & ADVISORY", "LEGAL & OPS"].map(
                     (dept) => {
                       const active = teamFilter === dept;
@@ -2110,7 +2054,7 @@ const totalProperties = corridorGallery.length;
                           key={dept}
                           type="button"
                           onClick={() => setTeamFilter(dept)}
-                          className={`cursor-pointer rounded-full px-4 py-2 text-[11px] font-extrabold uppercase tracking-[1.4px] transition ${
+                          className={`cursor-pointer rounded-full px-3.5 py-2 text-[11px] font-extrabold uppercase tracking-[1.2px] transition sm:px-4 ${
                             active
                               ? "bg-[#EA580C] text-white shadow-sm"
                               : "border border-stone-200 bg-[#FAF8F4] text-stone-600 hover:border-[#EA580C] hover:text-[#EA580C]"
@@ -2129,18 +2073,18 @@ const totalProperties = corridorGallery.length;
                     return (
                       <div
                         key={member.id}
-                        className={`flex flex-col justify-between rounded-3xl p-6 text-center transition ${
+                        className={`flex min-w-0 flex-col justify-between rounded-3xl p-6 text-center transition ${
                           isHighlighted
                             ? "border-2 border-[#EA580C] bg-[#FFF7ED]/50 shadow-md"
                             : "border border-stone-200/90 bg-[#FAF8F4]"
                         }`}
                       >
                         <div>
-                          <div className="flex items-center justify-between text-[11px] font-extrabold tracking-widest">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold tracking-widest">
                             <span className="rounded-md bg-[#FFF7ED] px-2.5 py-1 text-[#EA580C] ring-1 ring-orange-200">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
-                            <span className="uppercase text-stone-400">
+                            <span className="truncate uppercase text-stone-400">
                               {member.department}
                             </span>
                           </div>
@@ -2170,7 +2114,7 @@ const totalProperties = corridorGallery.length;
                         </div>
 
                         <div className="mt-4 flex flex-col items-center gap-3">
-                          <span className="inline-block rounded-full border border-stone-200 bg-white px-3.5 py-1 text-[11px] font-medium text-stone-600">
+                          <span className="inline-block max-w-full truncate rounded-full border border-stone-200 bg-white px-3.5 py-1 text-[11px] font-medium text-stone-600">
                             {member.coreFocus}
                           </span>
 
@@ -2202,9 +2146,9 @@ const totalProperties = corridorGallery.length;
           {/* 6. TESTIMONIALS EDITORIAL QUOTE PAGE */}
           {activeNav === "testimonials" && (
             <section className="space-y-6">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-                <div className="flex items-center justify-between gap-3">
-                  <h1 className="font-serif text-3xl font-bold">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h1 className="font-serif text-2xl font-bold sm:text-3xl">
                     Client Testimonials ({testimonials.length})
                   </h1>
                   {editingTestimonialId && (
@@ -2226,7 +2170,7 @@ const totalProperties = corridorGallery.length;
                 </div>
                 <form
                   onSubmit={handleTestimonialSubmit}
-                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
+                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   <input
                     type="text"
@@ -2281,7 +2225,7 @@ const totalProperties = corridorGallery.length;
                   return (
                     <div
                       key={tId}
-                      className="flex flex-col justify-between rounded-3xl border border-orange-200/80 bg-white p-7 shadow-2xs"
+                      className="flex min-w-0 flex-col justify-between rounded-3xl border border-orange-200/80 bg-white p-6 shadow-2xs sm:p-7"
                     >
                       <div>
                         <div className="flex items-center justify-between">
@@ -2331,9 +2275,9 @@ const totalProperties = corridorGallery.length;
           {/* 7. BLOGS MAGAZINE STUDIO PAGE */}
           {activeNav === "blogs" && (
             <section className="space-y-6">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-                <div className="flex items-center justify-between gap-3">
-                  <h1 className="font-serif text-3xl font-bold">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h1 className="font-serif text-2xl font-bold sm:text-3xl">
                     Editorial &amp; Market Guides ({blogs.length})
                   </h1>
                   {editingBlogId && (
@@ -2413,15 +2357,15 @@ const totalProperties = corridorGallery.length;
                   return (
                     <article
                       key={bId}
-                      className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
+                      className="min-w-0 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
                     >
                       <img
                         src={b.image}
                         alt={b.title}
                         className="h-48 w-full object-cover"
                       />
-                      <div className="p-6">
-                        <div className="flex items-center justify-between text-xs">
+                      <div className="p-5 sm:p-6">
+                        <div className="flex items-center justify-between gap-2 text-xs">
                           <span className="font-bold text-[#EA580C]">
                             {b.category}
                           </span>
@@ -2474,9 +2418,9 @@ const totalProperties = corridorGallery.length;
           {/* 8. SERVICES NUMBERED PILLARS PAGE */}
           {activeNav === "services" && (
             <section className="space-y-6">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
-                <div className="flex items-center justify-between gap-3">
-                  <h1 className="font-serif text-3xl font-bold">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h1 className="font-serif text-2xl font-bold sm:text-3xl">
                     Advisory Services ({services.length})
                   </h1>
                   {editingServiceId && (
@@ -2494,7 +2438,7 @@ const totalProperties = corridorGallery.length;
                 </div>
                 <form
                   onSubmit={handleServiceSubmit}
-                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-4"
+                  className="mt-4 grid grid-cols-1 gap-3 rounded-2xl bg-[#FAF8F4] p-4 sm:grid-cols-2 lg:grid-cols-4"
                 >
                   <input
                     type="text"
@@ -2540,7 +2484,7 @@ const totalProperties = corridorGallery.length;
                   return (
                     <div
                       key={sId}
-                      className="flex flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs"
+                      className="flex min-w-0 flex-col justify-between rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs"
                     >
                       <div>
                         <div className="flex items-center justify-between">
@@ -2594,14 +2538,15 @@ const totalProperties = corridorGallery.length;
           {/* 9. MEDIA GALLERY LIGHTBOX STUDIO PAGE */}
           {activeNav === "media" && (
             <section className="space-y-6">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h1 className="font-serif text-3xl font-bold">
+                    <h1 className="font-serif text-2xl font-bold sm:text-3xl">
                       Media Gallery Studio ({filteredGallery.length})
                     </h1>
                     <p className="mt-0.5 text-xs text-stone-500">
-                      Showing {filteredGallery.length} of {gallery.length} curated showcase items
+                      Showing {filteredGallery.length} of {gallery.length} curated
+                      showcase items
                     </p>
                   </div>
                   {editingGalleryId && (
@@ -2615,14 +2560,13 @@ const totalProperties = corridorGallery.length;
                   )}
                 </div>
 
-                {/* Dynamic corridor filter pills */}
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mt-4 flex gap-1.5 overflow-x-auto pb-1">
                   {galleryCorridors.map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => setGalleryCorridorFilter(c)}
-                      className={`cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold transition ${
+                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-1 text-xs font-bold transition ${
                         galleryCorridorFilter === c
                           ? "bg-[#EA580C] text-white shadow-2xs"
                           : "bg-[#FAF8F4] text-stone-700 hover:bg-orange-50"
@@ -2675,7 +2619,9 @@ const totalProperties = corridorGallery.length;
                     <option value="Villas & Kothis">Villas &amp; Kothis</option>
                     <option value="Apartments">Apartments</option>
                     <option value="Interiors">Interiors</option>
-                    <option value="Corridors & Skyline">Corridors &amp; Skyline</option>
+                    <option value="Corridors & Skyline">
+                      Corridors &amp; Skyline
+                    </option>
                   </select>
                   <input
                     type="url"
@@ -2717,7 +2663,7 @@ const totalProperties = corridorGallery.length;
                   return (
                     <div
                       key={gId}
-                      className="group overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
+                      className="group min-w-0 overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xs"
                     >
                       <div
                         onClick={() => setLightboxItem(g)}
@@ -2792,20 +2738,20 @@ const totalProperties = corridorGallery.length;
           {/* 10. SETTINGS LIVE SITE COPY STUDIO PAGE */}
           {activeNav === "settings" && (
             <section className="space-y-6">
-              <div className="rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
+              <div className="rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
                 <div className="flex items-center gap-2 text-[#EA580C]">
                   <SlidersHorizontal size={18} />
                   <span className="text-xs font-bold uppercase tracking-widest">
                     Global Website Controls
                   </span>
                 </div>
-                <h1 className="mt-1 font-serif text-3xl font-bold">
+                <h1 className="mt-1 font-serif text-2xl font-bold sm:text-3xl">
                   Live Page Copy &amp; Office Details
                 </h1>
               </div>
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-                <div className="space-y-3 rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
+                <div className="min-w-0 space-y-3 rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
                   <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#EA580C]">
                     <Globe size={18} />
                     <span>Home Page Hero</span>
@@ -2852,7 +2798,7 @@ const totalProperties = corridorGallery.length;
                   />
                 </div>
 
-                <div className="space-y-3 rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
+                <div className="min-w-0 space-y-3 rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
                   <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#EA580C]">
                     <Layers size={18} />
                     <span>About Us Copy</span>
@@ -2877,7 +2823,7 @@ const totalProperties = corridorGallery.length;
                   />
                 </div>
 
-                <div className="space-y-3 rounded-3xl border border-stone-200 bg-white p-6 shadow-2xs">
+                <div className="min-w-0 space-y-3 rounded-3xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6">
                   <h2 className="flex items-center gap-2 font-serif text-xl font-bold text-[#EA580C]">
                     <PhoneCall size={18} />
                     <span>Contact &amp; Office</span>
@@ -2928,46 +2874,101 @@ const totalProperties = corridorGallery.length;
       </div>
 
       {/* Lightbox Modal for Media Gallery */}
+           {/* Lightbox Modal for Media Gallery */}
       {lightboxItem && (
         <div
           onClick={() => setLightboxItem(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-xs sm:p-4"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-2xl overflow-hidden rounded-3xl bg-white shadow-2xl"
+            className="max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl"
           >
-            <img
-              src={lightboxItem.image}
-              alt={lightboxItem.title}
-              className="max-h-[70vh] w-full object-cover"
-            />
-            <div className="flex items-center justify-between p-4">
-              <div>
-                <h3 className="font-serif text-lg font-bold">
+            <div className="relative bg-stone-950">
+              <img
+                src={lightboxItem.image}
+                alt={lightboxItem.title}
+                className="max-h-[65dvh] w-full object-cover"
+              />
+
+              {filteredGallery.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={handlePrevImage}
+                    aria-label="Previous property image"
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white shadow-lg transition hover:bg-[#EA580C]"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleNextImage}
+                    aria-label="Next property image"
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-black/65 text-white shadow-lg transition hover:bg-[#EA580C]"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <h3 className="truncate font-serif text-lg font-bold">
                   {lightboxItem.title}
                 </h3>
                 <p className="text-xs text-stone-500">
                   {lightboxItem.corridor} • {lightboxItem.category || "Showcase"}
+                  {lightboxIndex >= 0 && (
+                    <span className="ml-2 font-semibold text-[#EA580C]">
+                      ({lightboxIndex + 1} / {filteredGallery.length})
+                    </span>
+                  )}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setLightboxItem(null)}
-                className="cursor-pointer rounded-xl bg-[#1C1917] px-4 py-2 text-xs font-bold text-white"
-              >
-                Close
-              </button>
+
+              <div className="flex items-center gap-2">
+                {filteredGallery.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handlePrevImage}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-stone-200 bg-[#FAF8F4] px-3 py-2 text-xs font-bold text-[#1C1917] transition hover:border-[#EA580C] hover:text-[#EA580C]"
+                    >
+                      <ChevronLeft size={15} />
+                      <span>Prev</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextImage}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl bg-[#EA580C] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#C2410C]"
+                    >
+                      <span>Next</span>
+                      <ChevronRight size={15} />
+                    </button>
+                  </>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setLightboxItem(null)}
+                  className="cursor-pointer rounded-xl bg-[#1C1917] px-4 py-2 text-xs font-bold text-white"
+                >
+                  Close
+                </button>
+              </div>
             </div>
           </div>
         </div>
       )}
 
+
       {/* Add / Edit Property Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-3xl border border-stone-200 bg-white p-6 shadow-2xl sm:p-7">
-            <div className="mb-5 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-3 backdrop-blur-xs sm:p-4">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-stone-200 bg-white p-5 shadow-2xl sm:p-7">
+            <div className="mb-5 flex items-center justify-between gap-2">
               <div>
                 <h3 className="font-serif text-xl font-bold text-[#1C1917]">
                   {editingPropId ? "Edit Property" : "Add New Property"}
@@ -3002,7 +3003,7 @@ const totalProperties = corridorGallery.length;
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
                   <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-stone-600">
                     Mohali Corridor
@@ -3071,7 +3072,7 @@ const totalProperties = corridorGallery.length;
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3">
+              <div className="flex flex-col-reverse gap-2.5 pt-3 sm:flex-row sm:items-center sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}

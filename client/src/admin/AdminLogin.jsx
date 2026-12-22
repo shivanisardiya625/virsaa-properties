@@ -15,9 +15,6 @@ import {
   MapPin,
 } from "lucide-react";
 
-// const API_BASE =
-//   import.meta.env.VITE_API_URL || "https://virsaa-properties.onrender.com/api";
-
 const RAW_API = (
   import.meta.env.VITE_API_URL || "https://virsaa-properties.onrender.com/api"
 )
@@ -25,41 +22,6 @@ const RAW_API = (
   .replace(/\/+$/, "");
 
 const API_BASE = RAW_API.endsWith("/api") ? RAW_API : `${RAW_API}/api`;
-
-const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
-
-  try {
-    const res = await fetch(`${API_BASE}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-
-    const rawText = await res.text();
-    let data = {};
-    try {
-      data = rawText ? JSON.parse(rawText) : {};
-    } catch {
-      throw new Error(
-        `Server ne JSON ke bajay HTML/text bheja (${res.status}). API route check karein.`
-      );
-    }
-
-    if (!res.ok) {
-      throw new Error(data.message || `Login failed (${res.status})`);
-    }
-
-    if (data.token) {
-      localStorage.setItem("virsaa_admin_token", data.token);
-    }
-    navigate("/admin/dashboard");
-  } catch (err) {
-    setError(err.message || "Login failed");
-  }
-};
-
 
 const FULL_BG_IMAGE =
   "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=2400&q=88";
@@ -78,7 +40,8 @@ const AdminLogin = () => {
     e.preventDefault();
     setError("");
 
-    if (!email || !password) {
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
       setError("Please enter both email and password.");
       return;
     }
@@ -88,25 +51,38 @@ const AdminLogin = () => {
       const res = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email: cleanEmail, password }),
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.message || "Invalid email or password.");
+      const rawText = await res.text();
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error(
+          `Server ne JSON ke bajay HTML/text bheja (${res.status}). API route check karein.`
+        );
       }
 
-      if (rememberMe) {
-        localStorage.setItem("virsaa_admin_token", data.token);
-      } else {
-        sessionStorage.setItem("virsaa_admin_token", data.token);
-        localStorage.setItem("virsaa_admin_token", data.token);
+      if (!res.ok) {
+        throw new Error(
+          data.message || `Invalid email or password (${res.status}).`
+        );
+      }
+
+      if (data.token) {
+        localStorage.removeItem("virsaa_admin_token");
+        sessionStorage.removeItem("virsaa_admin_token");
+        if (rememberMe) {
+          localStorage.setItem("virsaa_admin_token", data.token);
+        } else {
+          sessionStorage.setItem("virsaa_admin_token", data.token);
+        }
       }
 
       navigate("/admin/dashboard");
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -119,7 +95,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#1C1410] p-5 font-sans text-[#1C1917] selection:bg-[#EA580C] selection:text-white sm:p-8 lg:p-10">
+    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-x-clip bg-[#1C1410] px-4 py-6 font-sans text-[#1C1917] selection:bg-[#EA580C] selection:text-white sm:p-8 lg:p-10">
       {/* FULL BACKGROUND ARCHITECTURAL IMAGE */}
       <img
         src={FULL_BG_IMAGE}
@@ -148,12 +124,12 @@ const AdminLogin = () => {
       />
 
       {/* MAIN CONTAINER OVER FULL BG */}
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
         {/* LEFT BRAND & EDITORIAL SHOWCASE */}
-        <div className="flex flex-col justify-between text-white lg:col-span-7">
-          <div className="flex items-center justify-between gap-4">
-            <Link to="/" className="flex items-center gap-3">
-              <div className="flex h-11 w-11 flex-col items-center justify-center rounded-2xl border border-orange-300/35 bg-gradient-to-br from-[#EA580C] to-[#F97316] shadow-lg shadow-orange-600/30">
+        <div className="flex min-w-0 flex-col justify-between text-white lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link to="/" className="flex min-w-0 items-center gap-3">
+              <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-2xl border border-orange-300/35 bg-gradient-to-br from-[#EA580C] to-[#F97316] shadow-lg shadow-orange-600/30">
                 <svg viewBox="0 0 36 12" className="-mb-0.5 h-2 w-6" fill="none">
                   <path
                     d="M3 10 L18 2 L33 10"
@@ -168,11 +144,11 @@ const AdminLogin = () => {
                 </span>
               </div>
 
-              <div>
-                <span className="block font-serif text-xl font-bold leading-none tracking-tight text-white">
+              <div className="min-w-0">
+                <span className="block truncate font-serif text-lg font-bold leading-none tracking-tight text-white sm:text-xl">
                   <span className="text-[#F97316]">V</span>irsaa Properties
                 </span>
-                <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[2.4px] text-[#FDBA74]/90">
+                <span className="mt-1 block truncate text-[10px] font-semibold uppercase tracking-[2px] text-[#FDBA74]/90 sm:tracking-[2.4px]">
                   Build Better • Live Better
                 </span>
               </div>
@@ -180,20 +156,20 @@ const AdminLogin = () => {
 
             <Link
               to="/"
-              className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-md transition hover:border-[#F97316] hover:text-[#FDBA74]"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-md transition hover:border-[#F97316] hover:text-[#FDBA74]"
             >
               <span>View Site</span>
               <ArrowUpRight size={14} />
             </Link>
           </div>
 
-          <div className="my-8 max-w-xl lg:my-12">
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-300/35 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#FDBA74] backdrop-blur-md">
-              <Compass size={14} className="text-[#F97316]" />
-              <span>Admin Control Studio</span>
+          <div className="my-7 max-w-xl sm:my-8 lg:my-12">
+            <div className="mb-4 inline-flex max-w-full items-center gap-2 rounded-full border border-orange-300/35 bg-white/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#FDBA74] backdrop-blur-md sm:mb-5">
+              <Compass size={14} className="shrink-0 text-[#F97316]" />
+              <span className="truncate">Admin Control Studio</span>
             </div>
 
-            <h1 className="font-serif text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-6xl">
+            <h1 className="font-serif text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl xl:text-6xl">
               Every address{" "}
               <span className="italic font-normal text-[#F97316]">
                 tells a story.
@@ -205,7 +181,7 @@ const AdminLogin = () => {
               incoming buyer enquiries with clarity and speed.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-2.5">
+            <div className="mt-6 flex flex-wrap gap-2.5 sm:mt-7">
               <div className="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-3.5 py-2 text-xs font-medium text-white backdrop-blur-md">
                 <CheckCircle2 size={14} className="shrink-0 text-[#F97316]" />
                 <span>Instant Listing Sync</span>
@@ -218,23 +194,25 @@ const AdminLogin = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/15 pt-4 text-xs text-white/75">
-            <div className="flex items-center gap-2 text-orange-200/95">
+            <div className="flex min-w-0 items-center gap-2 text-orange-200/95">
               <MapPin size={14} className="shrink-0 text-[#F97316]" />
-              <span>Mohali • Aerocity • Sector 66 • IT City</span>
+              <span className="truncate">
+                Mohali • Aerocity • Sector 66 • IT City
+              </span>
             </div>
             <span>© 2026 Virsaa Properties</span>
           </div>
         </div>
 
         {/* RIGHT ELEVATED LOGIN CARD */}
-        <div className="w-full lg:col-span-5">
-          <div className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-white/95 p-7 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="w-full min-w-0 lg:col-span-5">
+          <div className="relative overflow-hidden rounded-3xl border border-orange-200/80 bg-white/95 p-5 shadow-2xl backdrop-blur-xl sm:p-8 lg:p-10">
             <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#EA580C] via-[#F97316] to-amber-500" />
 
             {/* Top Badge Row */}
-            <div className="mb-7 flex items-center justify-between gap-2 pt-1">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-2 pt-1 sm:mb-7">
               <div className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-[#FFF7ED] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#EA580C]">
-                <ShieldCheck size={15} />
+                <ShieldCheck size={15} className="shrink-0" />
                 <span>Admin Portal</span>
               </div>
 
@@ -250,7 +228,7 @@ const AdminLogin = () => {
 
             {/* Heading */}
             <div className="mb-6">
-              <h2 className="font-serif text-3xl font-bold leading-tight text-[#1C1917] sm:text-[34px]">
+              <h2 className="font-serif text-2xl font-bold leading-tight text-[#1C1917] sm:text-[34px]">
                 Welcome <span className="italic text-[#EA580C]">Back</span>
               </h2>
               <p className="mt-1.5 text-sm text-stone-600">
@@ -260,8 +238,14 @@ const AdminLogin = () => {
 
             {/* Error Alert */}
             {error && (
-              <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
-                <AlertCircle size={16} className="shrink-0 text-red-500" />
+              <div
+                role="alert"
+                className="mb-5 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+              >
+                <AlertCircle
+                  size={16}
+                  className="mt-0.5 shrink-0 text-red-500"
+                />
                 <span>{error}</span>
               </div>
             )}
@@ -272,7 +256,7 @@ const AdminLogin = () => {
                 <label className="mb-2 block text-xs font-bold uppercase tracking-wider text-[#1C1917]">
                   Email Address
                 </label>
-                <div className="group flex items-center rounded-2xl border border-stone-200 bg-[#FAF8F4] px-3.5 transition-all focus-within:border-[#EA580C] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EA580C]/10">
+                <div className="group flex items-center rounded-2xl border border-stone-200 bg-[#FAF8F4] px-3 transition-all focus-within:border-[#EA580C] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EA580C]/10 sm:px-3.5">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-white transition-colors group-focus-within:border-orange-200 group-focus-within:bg-[#FFF7ED]">
                     <Mail
                       size={15}
@@ -281,17 +265,18 @@ const AdminLogin = () => {
                   </div>
                   <input
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@virsaaproperties.com"
-                    className="w-full bg-transparent px-3 py-3.5 text-sm font-medium text-[#1C1917] outline-none placeholder:text-stone-400"
+                    className="w-full min-w-0 bg-transparent px-3 py-3.5 text-sm font-medium text-[#1C1917] outline-none placeholder:text-stone-400"
                     required
                   />
                 </div>
               </div>
 
               <div>
-                <div className="mb-2 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between gap-2">
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#1C1917]">
                     Password
                   </label>
@@ -306,7 +291,7 @@ const AdminLogin = () => {
                   </button>
                 </div>
 
-                <div className="group flex items-center rounded-2xl border border-stone-200 bg-[#FAF8F4] px-3.5 transition-all focus-within:border-[#EA580C] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EA580C]/10">
+                <div className="group flex items-center rounded-2xl border border-stone-200 bg-[#FAF8F4] px-3 transition-all focus-within:border-[#EA580C] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#EA580C]/10 sm:px-3.5">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-stone-200/80 bg-white transition-colors group-focus-within:border-orange-200 group-focus-within:bg-[#FFF7ED]">
                     <Lock
                       size={15}
@@ -315,16 +300,17 @@ const AdminLogin = () => {
                   </div>
                   <input
                     type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full bg-transparent px-3 py-3.5 text-sm font-medium text-[#1C1917] outline-none placeholder:text-stone-400"
+                    className="w-full min-w-0 bg-transparent px-3 py-3.5 text-sm font-medium text-[#1C1917] outline-none placeholder:text-stone-400"
                     required
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="cursor-pointer p-1 text-stone-400 transition hover:text-[#1C1917]"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="shrink-0 cursor-pointer p-1 text-stone-400 transition hover:text-[#1C1917]"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -332,7 +318,7 @@ const AdminLogin = () => {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                 <label className="flex cursor-pointer select-none items-center gap-2 text-xs font-medium text-stone-600">
                   <input
                     type="checkbox"
@@ -352,7 +338,7 @@ const AdminLogin = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#F97316] py-4 text-sm font-bold tracking-wide text-white shadow-lg shadow-orange-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-[#C2410C] hover:to-[#EA580C] hover:shadow-xl active:translate-y-0 disabled:opacity-60"
+                className="group flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#EA580C] to-[#F97316] py-3.5 text-sm font-bold tracking-wide text-white shadow-lg shadow-orange-600/25 transition-all duration-300 hover:-translate-y-0.5 hover:from-[#C2410C] hover:to-[#EA580C] hover:shadow-xl active:translate-y-0 disabled:opacity-60 sm:py-4"
               >
                 {loading ? (
                   <>
@@ -372,7 +358,7 @@ const AdminLogin = () => {
             </form>
 
             {/* Footer Security Note */}
-            <div className="mt-7 flex items-center justify-between border-t border-stone-100 pt-5 text-[11px] text-stone-500">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-5 text-[11px] text-stone-500 sm:mt-7">
               <span>Authorized Virsaa Personnel Only</span>
               <span className="font-semibold text-[#1C1917]">v2.0</span>
             </div>
