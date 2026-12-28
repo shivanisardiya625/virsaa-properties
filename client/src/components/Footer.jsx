@@ -151,7 +151,6 @@ export default function Footer() {
           <p className="font-medium text-stone-700">
              @2026 virsaa properties | Designed and developed by Vibrantick infotech solutions 
           </p>
-          <p className="text-[11px] text-stone-500">All rights reserved.</p>
         </div>
       </div>
     </footer>

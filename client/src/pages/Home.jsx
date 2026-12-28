@@ -459,28 +459,50 @@ function Home() {
     );
   };
 
+  // const aboutTabs = [
+  //   {
+  //     id: "story",
+  //     label: "Our Story",
+  //     heading: "Rooted In Trust, Guided By Local Insight.",
+  //     body:
+  //       storePages?.about?.subtitle ||
+  //       "Virsaa Properties was built with a simple belief: buying a home, plot, or commercial space should feel transparent, calm, and well-informed. We combine deep neighbourhood knowledge with honest advisory so every family and investor makes confident decisions.",
+  //   },
+  //   {
+  //     id: "approach",
+  //     label: "Our Approach",
+  //     heading: "Curated Options Over Endless Listings.",
+  //     body: "Instead of overwhelming you with mismatched properties, we listen carefully to your budget, location preference, and timeline—shortlisting only verified residential and commercial opportunities worth your time.",
+  //   },
+  //   {
+  //     id: "promise",
+  //     label: "Our Promise",
+  //     heading: "Clarity From First Visit To Final Handover.",
+  //     body: "From transparent price comparisons and guided site visits to RERA and documentation checkpoints, our team stands beside you at every milestone without high-pressure sales tactics.",
+  //   },
+  // ];
+
   const aboutTabs = [
-    {
-      id: "story",
-      label: "Our Story",
-      heading: "Rooted In Trust, Guided By Local Insight.",
-      body:
-        storePages?.about?.subtitle ||
-        "Virsaa Properties was built with a simple belief: buying a home, plot, or commercial space should feel transparent, calm, and well-informed. We combine deep neighbourhood knowledge with honest advisory so every family and investor makes confident decisions.",
-    },
-    {
-      id: "approach",
-      label: "Our Approach",
-      heading: "Curated Options Over Endless Listings.",
-      body: "Instead of overwhelming you with mismatched properties, we listen carefully to your budget, location preference, and timeline—shortlisting only verified residential and commercial opportunities worth your time.",
-    },
-    {
-      id: "promise",
-      label: "Our Promise",
-      heading: "Clarity From First Visit To Final Handover.",
-      body: "From transparent price comparisons and guided site visits to RERA and documentation checkpoints, our team stands beside you at every milestone without high-pressure sales tactics.",
-    },
-  ];
+  {
+    id: "story",
+    label: "Who We Are",
+    heading: "A decade of helping families find their dream home.",
+    body: "At Virsaa Properties, we believe buying or selling a property should be exciting, not stressful. For over 10 years, we have helped families and investors find verified homes, plots, and commercial spaces with honest advice and complete paperwork support."
+  },
+  {
+    id: "mission",
+    label: "Our Mission",
+    heading: "Honest deals and zero hidden surprises.",
+    body: "Our goal is simple: give you the right options that match your budget and needs. From your first site visit to final registration, our team stays with you at every step so you always make a safe and confident decision."
+  },
+  {
+    id: "why-us",
+    label: "Why Choose Us",
+    heading: "Verified properties with end-to-end support.",
+    body: "We only deal in RERA-registered and legally verified properties. Whether you are a first-time homebuyer or looking for a smart investment, we save your time with genuine pricing, clear legal checks, and smooth loan assistance."
+  }
+];
+
 
   const [selectedAboutTab, setSelectedAboutTab] = useState("story");
   const activeAboutContent =
@@ -610,7 +632,6 @@ function Home() {
                   <span className="block text-[#F97316]">
                     {homeCopy.heroHighlight || "Dream Property"}
                   </span>
-                  With Confidence.
                 </h1>
 
                 <p className="mb-6 max-w-2xl text-sm leading-7 text-white/85 sm:mb-9 sm:text-base sm:leading-8 md:text-lg">
@@ -825,7 +846,7 @@ function Home() {
                     About Virsaa Properties
                   </span>
 
-                  <h2 className="mt-4 text-2xl font-bold leading-[1.16] tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
+                  {/* <h2 className="mt-4 text-2xl font-bold leading-[1.16] tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
                     {storePages?.about?.title || (
                       <>
                         Building Confidence In Every{" "}
@@ -833,7 +854,18 @@ function Home() {
                         Move.
                       </>
                     )}
-                  </h2>
+                  </h2> */}
+
+                  <h2 className="mt-4 text-2xl font-bold leading-[1.16] tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
+  {storePages?.about?.title || (
+    <>
+      Helping You Find the Right{" "}
+      <span className="italic text-[#EA580C]">Property</span>, Without
+      the Stress.
+    </>
+  )}
+</h2>
+
 
                   <div className="-mx-1 mt-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
                     {aboutTabs.map((tab) => {
@@ -883,7 +915,7 @@ function Home() {
                   </div>
 
                   <div className="mt-6 flex flex-col gap-3 border-t border-stone-100 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
-                    <Link
+                    {/* <Link
                       to="/about"
                       className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-6 py-3.5 text-xs font-bold uppercase tracking-[1.6px] text-white shadow-md shadow-orange-600/20 transition hover:from-[#F97316] hover:to-[#EA580C] sm:w-auto"
                     >
@@ -897,7 +929,24 @@ function Home() {
                         className="shrink-0 text-[#EA580C]"
                       />
                       <span>RERA-Aligned &amp; Client-First Advisory</span>
-                    </div>
+                    </div> */}
+
+
+                    <Link
+  to="/about"
+  className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#C2410C] px-6 py-3.5 text-xs font-bold uppercase tracking-[1.6px] text-white shadow-md shadow-orange-600/20 transition hover:from-[#F97316] hover:to-[#EA580C] sm:w-auto"
+>
+  <span>Learn More About Us</span>
+  <ArrowUpRight size={16} />
+</Link>
+
+<div className="flex items-center justify-center gap-2 text-xs font-semibold text-stone-600 sm:justify-start">
+  <ShieldCheck size={17} className="shrink-0 text-[#EA580C]" />
+  <span>RERA Registered &amp; 100% Transparent</span>
+</div>
+
+
+
                   </div>
                 </div>
               </div>
