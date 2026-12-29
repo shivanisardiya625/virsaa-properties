@@ -1,3 +1,4 @@
+import React from "react";
 import { Link } from "react-router-dom";
 import { Clock3, Phone, Mail, MapPin } from "lucide-react";
 import { FaInstagram, FaFacebookF } from "react-icons/fa";
@@ -148,7 +149,7 @@ export default function Footer() {
         {/* BOTTOM COPYRIGHT BAR */}
         <div className="mt-5 flex flex-col items-center justify-center gap-0.5 border-t border-stone-200/90 pt-3 pb-3 text-center text-xs text-stone-600">
           <p className="font-medium text-stone-700">
-            © 2026 Virsaa Properties | Designed and developed by Vibrantick Infotech Solutions
+             @2026 virsaa properties | Designed and developed by Vibrantick infotech solutions
           </p>
         </div>
       </div>
