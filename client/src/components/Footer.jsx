@@ -1,15 +1,14 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { Clock3, Phone, Mail, MapPin } from "lucide-react";
 import { FaInstagram, FaFacebookF } from "react-icons/fa";
 
 const navigateLinks = [
-  { label: "HOME", to: "/" },
-  { label: "SERVICES", to: "/#experts" },
-  { label: "ABOUT US", to: "/about" },
-  { label: "OUR TEAM", to: "/#team" },
-  { label: "CONTACT US", to: "/contact" },
-  { label: "BLOGS", to: "/blogs" },
+  { label: "Home", to: "/" },
+  { label: "Services", to: "/#experts" },
+  { label: "About Us", to: "/about" },
+  { label: "Our Team", to: "/#team" },
+  { label: "Contact Us", to: "/contact" },
+  { label: "Blogs", to: "/blogs" },
 ];
 
 const propertyFocus = [
@@ -41,8 +40,8 @@ export default function Footer() {
               Transparent service with dedicated support at every step.
             </p>
 
-            <p className="mt-4 text-xs font-bold uppercase tracking-[2px] text-[#EA580C]">
-              Follow Us On Social Media
+            <p className="mt-4 text-sm font-semibold text-[#EA580C]">
+              Follow us on social media
             </p>
 
             <div className="mt-2 flex items-center gap-3">
@@ -64,12 +63,12 @@ export default function Footer() {
 
           {/* COLUMN 2: NAVIGATE */}
           <div className="flex flex-col">
-            <h3 className="text-xs font-bold uppercase tracking-[2px] text-[#1C1917]">
+            <h3 className="text-sm font-bold text-[#1C1917]">
               Navigate
             </h3>
             <span className="mt-2 block h-[2px] w-8 bg-[#EA580C]" />
 
-            <ul className="mt-3.5 space-y-2 text-xs font-semibold uppercase tracking-[1.4px] text-stone-700">
+            <ul className="mt-3.5 space-y-2 text-sm text-stone-700">
               {navigateLinks.map((item) => (
                 <li key={item.label} className="leading-5">
                   <Link
@@ -85,7 +84,7 @@ export default function Footer() {
 
           {/* COLUMN 3: PROPERTY FOCUS */}
           <div className="flex flex-col">
-            <h3 className="text-xs font-bold uppercase tracking-[2px] text-[#1C1917]">
+            <h3 className="text-sm font-bold text-[#1C1917]">
               Property Focus
             </h3>
             <span className="mt-2 block h-[2px] w-8 bg-[#EA580C]" />
@@ -101,7 +100,7 @@ export default function Footer() {
 
           {/* COLUMN 4: CONTACT US */}
           <div className="flex flex-col">
-            <h3 className="text-xs font-bold uppercase tracking-[2px] text-[#1C1917]">
+            <h3 className="text-sm font-bold text-[#1C1917]">
               Contact Us
             </h3>
             <span className="mt-2 block h-[2px] w-8 bg-[#EA580C]" />
@@ -146,10 +145,10 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* BOTTOM COPYRIGHT BAR (EXACT TEXT & TWO CENTERED LINES) */}
+        {/* BOTTOM COPYRIGHT BAR */}
         <div className="mt-5 flex flex-col items-center justify-center gap-0.5 border-t border-stone-200/90 pt-3 pb-3 text-center text-xs text-stone-600">
           <p className="font-medium text-stone-700">
-             @2026 virsaa properties | Designed and developed by Vibrantick infotech solutions 
+            © 2026 Virsaa Properties | Designed and developed by Vibrantick Infotech Solutions
           </p>
         </div>
       </div>
