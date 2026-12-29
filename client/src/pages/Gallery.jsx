@@ -492,14 +492,23 @@ function Gallery() {
                         setLightboxIndex(idx);
                       }
                     }}
-                    className="group relative aspect-[4/3] w-full min-w-0 cursor-pointer overflow-hidden rounded-2xl bg-stone-100 shadow-sm transition duration-300 hover:shadow-xl sm:aspect-auto sm:h-72"
+                    // className="group relative aspect-[4/3] w-full min-w-0 cursor-pointer overflow-hidden rounded-2xl bg-stone-100 shadow-sm transition duration-300 hover:shadow-xl sm:aspect-auto sm:h-72"
+                    className="group relative aspect-[4/3] w-full min-w-0 cursor-pointer overflow-hidden rounded-2xl bg-stone-100 shadow-sm transition duration-300 hover:shadow-xl"
                   >
-                    <img
+                    {/* <img
                       src={item.image}
                       alt={item.title}
                       loading="eager"
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
+                    /> */}
+
+                    <img
+  src={item.image}
+  alt={item.title}
+  loading="lazy"
+  className="block h-full w-full object-cover object-center transition duration-500 group-hover:scale-105"
+/>
+
 
                     {/* Overlay (always visible on touch/small screens, hover reveal on lg+) */}
                     <div className="absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-[#1C1917]/85 via-[#1C1917]/20 to-transparent p-4 opacity-100 transition-opacity duration-300 sm:p-5 lg:opacity-0 lg:group-hover:opacity-100">
@@ -570,162 +579,140 @@ function Gallery() {
       </main>
 
       {/* FULL PROPERTY DETAILS LIGHTBOX MODAL */}
-      {activeLightboxItem && (
-        <div
-          onClick={() => setLightboxIndex(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-6"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative grid max-h-[92dvh] w-full max-w-5xl grid-cols-1 overflow-y-auto rounded-2xl bg-white text-[#1C1917] shadow-2xl sm:rounded-3xl md:grid-cols-12 md:overflow-hidden"
-          >
-            {/* Close Button */}
+    {activeLightboxItem && (
+  <div
+    onClick={() => setLightboxIndex(null)}
+    className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 backdrop-blur-sm sm:p-6"
+  >
+    <div
+      onClick={(e) => e.stopPropagation()}
+      className="relative grid max-h-[90dvh] w-full max-w-5xl grid-cols-1 overflow-y-auto rounded-2xl bg-white text-[#1C1917] shadow-2xl sm:rounded-3xl md:grid-cols-12 md:overflow-hidden"
+    >
+      {/* Close Button */}
+      <button
+        type="button"
+        aria-label="Close gallery preview"
+        onClick={() => setLightboxIndex(null)}
+        className="absolute right-3 top-3 z-20 cursor-pointer rounded-full bg-white/95 p-2 text-[#1C1917] shadow-md transition hover:bg-orange-50 hover:text-[#EA580C] sm:right-4 sm:top-4"
+      >
+        <X size={20} />
+      </button>
+
+      {/* Left: Fixed balanced height on desktop */}
+      <div className="relative h-64 w-full shrink-0 bg-[#1C1410] sm:h-80 md:col-span-7 md:h-[480px]">
+        <img
+          src={activeLightboxItem.image}
+          alt={activeLightboxItem.title}
+          className="block h-full w-full object-cover object-center"
+        />
+
+        {/* Image Counter */}
+        <span className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm sm:left-4 sm:top-4">
+          {lightboxIndex + 1} / {filteredItems.length}
+        </span>
+
+        {filteredItems.length > 1 && (
+          <>
             <button
               type="button"
-              aria-label="Close gallery preview"
-              onClick={() => setLightboxIndex(null)}
-              className="absolute right-3 top-3 z-20 cursor-pointer rounded-full bg-white/95 p-2 text-[#1C1917] shadow-md transition hover:bg-orange-50 hover:text-[#EA580C] sm:right-4 sm:top-4"
+              aria-label="Previous property"
+              onClick={handlePrevPhoto}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/90 p-2 text-[#1C1917] shadow-lg transition hover:bg-white hover:text-[#EA580C] sm:left-3 sm:p-2.5"
             >
-              <X size={20} />
+              <ChevronLeft size={20} />
             </button>
+            <button
+              type="button"
+              aria-label="Next property"
+              onClick={handleNextPhoto}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/90 p-2 text-[#1C1917] shadow-lg transition hover:bg-white hover:text-[#EA580C] sm:right-3 sm:p-2.5"
+            >
+              <ChevronRight size={20} />
+            </button>
+          </>
+        )}
+      </div>
 
-            {/* Left: Large Image + Prev/Next */}
-            <div className="relative h-64 w-full shrink-0 bg-[#1C1410] sm:h-96 md:col-span-7 md:h-[520px]">
-              <img
-                src={activeLightboxItem.image}
-                alt={activeLightboxItem.title}
-                className="h-full w-full object-cover"
-              />
+      {/* Right: Clean stacked layout so CTA is always visible */}
+      <div className="flex min-w-0 flex-col justify-start p-5 sm:p-6 md:col-span-5 md:h-[480px] md:overflow-y-auto">
+        <span className="inline-block w-fit rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
+          {activeLightboxItem.category}
+        </span>
 
-              {/* Image Counter */}
-              <span className="absolute left-3 top-3 rounded-full bg-black/65 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm sm:left-4 sm:top-4">
-                {lightboxIndex + 1} / {filteredItems.length}
-              </span>
+        <h3 className="mt-2.5 font-serif text-xl font-bold leading-snug text-[#1C1917] sm:text-2xl">
+          {activeLightboxItem.title}
+        </h3>
 
-              {filteredItems.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    aria-label="Previous property"
-                    onClick={handlePrevPhoto}
-                    className="absolute left-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/90 p-2 text-[#1C1917] shadow-lg transition hover:bg-white hover:text-[#EA580C] sm:left-3 sm:p-2.5"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Next property"
-                    onClick={handleNextPhoto}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer rounded-full bg-white/90 p-2 text-[#1C1917] shadow-lg transition hover:bg-white hover:text-[#EA580C] sm:right-3 sm:p-2.5"
-                  >
-                    <ChevronRight size={20} />
-                  </button>
-                </>
-              )}
-            </div>
+        <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-stone-600">
+          <MapPin size={15} className="shrink-0 text-[#EA580C]" />
+          <span>{activeLightboxItem.location}</span>
+        </p>
 
-            {/* Right: Property Details */}
-            <div className="flex min-w-0 flex-col justify-between p-5 sm:p-6 md:col-span-5 md:overflow-y-auto md:p-7">
-              <div>
-                <span className="inline-block rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#EA580C]">
-                  {activeLightboxItem.category}
-                </span>
+        {/* Key Info Grid */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-2xl border border-stone-200/80 bg-[#FAF8F4] p-3.5">
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              <Home size={12} className="shrink-0 text-[#EA580C]" />
+              <span>Type</span>
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
+              {activeLightboxItem.tag}
+            </p>
+          </div>
 
-                <h3 className="mt-3 font-serif text-xl font-bold leading-snug text-[#1C1917] sm:text-2xl">
-                  {activeLightboxItem.title}
-                </h3>
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              <Ruler size={12} className="shrink-0 text-[#EA580C]" />
+              <span>Area</span>
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
+              {activeLightboxItem.area}
+            </p>
+          </div>
 
-                <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-stone-600">
-                  <MapPin size={15} className="shrink-0 text-[#EA580C]" />
-                  <span>{activeLightboxItem.location}</span>
-                </p>
+          <div className="min-w-0">
+            <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              <BadgeCheck size={12} className="shrink-0 text-[#EA580C]" />
+              <span>Status</span>
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
+              {activeLightboxItem.status}
+            </p>
+          </div>
 
-                {/* Key Info Grid */}
-                <div className="mt-5 grid grid-cols-2 gap-3 rounded-2xl border border-stone-200/80 bg-[#FAF8F4] p-3.5 sm:p-4">
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      <Home size={12} className="shrink-0 text-[#EA580C]" />
-                      <span>Type</span>
-                    </p>
-                    <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
-                      {activeLightboxItem.tag}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      <Ruler size={12} className="shrink-0 text-[#EA580C]" />
-                      <span>Area</span>
-                    </p>
-                    <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
-                      {activeLightboxItem.area}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      <BadgeCheck
-                        size={12}
-                        className="shrink-0 text-[#EA580C]"
-                      />
-                      <span>Status</span>
-                    </p>
-                    <p className="mt-0.5 truncate text-sm font-bold text-[#1C1917]">
-                      {activeLightboxItem.status}
-                    </p>
-                  </div>
-
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
-                      Price
-                    </p>
-                    <p className="mt-0.5 truncate text-sm font-bold text-[#EA580C]">
-                      {activeLightboxItem.price}
-                    </p>
-                  </div>
-                </div>
-
-                <p className="mt-5 text-sm leading-6 text-stone-600">
-                  {activeLightboxItem.caption}
-                </p>
-              </div>
-
-              {/* Actions + Bottom Prev/Next Navigation */}
-              <div className="mt-6 space-y-3 border-t border-stone-200/80 pt-5">
-                <Link
-                  to="/contact"
-                  onClick={() => setLightboxIndex(null)}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:from-[#C2410C] hover:to-[#EA580C]"
-                >
-                  <span>Enquire About This Property</span>
-                  <ArrowUpRight size={15} />
-                </Link>
-
-                {filteredItems.length > 1 && (
-                  <div className="flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={handlePrevPhoto}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-stone-200 py-2 text-xs font-semibold text-stone-700 transition hover:border-[#EA580C] hover:text-[#EA580C]"
-                    >
-                      <ChevronLeft size={14} />
-                      <span>Previous</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNextPhoto}
-                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-stone-200 py-2 text-xs font-semibold text-stone-700 transition hover:border-[#EA580C] hover:text-[#EA580C]"
-                    >
-                      <span>Next</span>
-                      <ChevronRight size={14} />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+              Price
+            </p>
+            <p className="mt-0.5 truncate text-sm font-bold text-[#EA580C]">
+              {activeLightboxItem.price}
+            </p>
           </div>
         </div>
-      )}
+
+        <p className="mt-4 text-sm leading-6 text-stone-600">
+          {activeLightboxItem.caption}
+        </p>
+
+        {/* CTA right below caption (no clipping) */}
+        <div className="mt-5 border-t border-stone-200/80 pt-4">
+          <Link
+            to="/contact"
+            onClick={() => setLightboxIndex(null)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#EA580C] to-[#F97316] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:from-[#C2410C] hover:to-[#EA580C]"
+          >
+            <span>Enquire About This Property</span>
+            <ArrowUpRight size={15} />
+          </Link>
+          <p className="mt-2 text-center text-[11px] text-stone-500">
+            Site visit &amp; RERA verification assistance available
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
+
 
       <Footer />
     </>

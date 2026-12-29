@@ -161,7 +161,9 @@ export default function Blogs() {
     const isOnlyInitialDefaults =
       rawList.length > 0 &&
       rawList.length <= 2 &&
-      rawList.every((b) => ["blog-1", "blog-2"].includes(String(b.id || b._id)));
+      rawList.every((b) =>
+        ["blog-1", "blog-2"].includes(String(b.id || b._id)),
+      );
 
     const sourceItems =
       rawList.length === 0 || isOnlyInitialDefaults
@@ -171,7 +173,10 @@ export default function Blogs() {
     return sourceItems.map((post, idx) => {
       const richMatch = FALLBACK_RICH_BLOGS.find(
         (f) =>
-          f.title.toLowerCase() === String(post.title || "").trim().toLowerCase(),
+          f.title.toLowerCase() ===
+          String(post.title || "")
+            .trim()
+            .toLowerCase(),
       );
 
       const category = (
@@ -295,24 +300,24 @@ export default function Blogs() {
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[40px] border-[#F97316]/15 sm:h-80 sm:w-80 sm:border-[50px]" />
 
           <div className="relative z-10 mx-auto max-w-7xl">
-            <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3.5 py-1.5 backdrop-blur-sm sm:gap-2.5 sm:px-4">
-              <Sparkles size={14} className="shrink-0 text-[#F97316]" />
-              <span className="truncate text-[11px] font-semibold uppercase tracking-[1.8px] text-[#FDBA74] sm:text-xs sm:tracking-[2.5px]">
+            <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3 py-1 backdrop-blur-sm sm:gap-2 sm:px-3.5">
+              <Sparkles size={13} className="shrink-0 text-[#F97316]" />
+              <span className="truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-[#FDBA74] sm:text-xs sm:tracking-[2px]">
                 {pages?.blogs?.badge || "Insights & Guides"}
               </span>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 items-end gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="mt-3.5 grid grid-cols-1 items-end gap-3.5 sm:mt-4 sm:gap-4 lg:grid-cols-12 lg:gap-5">
               <div className="min-w-0 lg:col-span-7">
-                <h1 className="text-3xl font-semibold leading-[1.12] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+                <h1 className="text-3xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
                   Practical Real Estate{" "}
                   <span className="italic text-[#F97316]">Stories</span> &amp;
                   Guides.
                 </h1>
               </div>
 
-              <div className="w-full min-w-0 rounded-2xl border border-white/15 bg-[#1C1917]/70 p-5 backdrop-blur-md sm:p-6 lg:col-span-5">
-                <p className="text-sm leading-7 text-stone-200 sm:text-base sm:leading-8">
+              <div className="w-full min-w-0 rounded-2xl border border-white/15 bg-[#1C1917]/70 p-4 backdrop-blur-md sm:p-5 lg:col-span-5">
+                <p className="text-sm leading-6 text-stone-200 sm:text-base sm:leading-7">
                   {heroSubtitle}
                 </p>
 
@@ -320,10 +325,13 @@ export default function Blogs() {
                   <button
                     type="button"
                     onClick={() => setActivePostId(featuredPost.id)}
-                    className="mt-5 inline-flex cursor-pointer items-center gap-2.5 border-b-2 border-[#F97316] pb-1.5 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:text-[#FDBA74] sm:mt-6 sm:pb-2 sm:tracking-[1.8px]"
+                    className="mt-3.5 inline-flex cursor-pointer items-center gap-2 border-b-2 border-[#F97316] pb-1 text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:text-[#FDBA74] sm:mt-4 sm:pb-1.5 sm:tracking-[1.6px]"
                   >
                     <span>Read Featured Guide</span>
-                    <ArrowUpRight size={17} className="shrink-0 text-[#F97316]" />
+                    <ArrowUpRight
+                      size={16}
+                      className="shrink-0 text-[#F97316]"
+                    />
                   </button>
                 )}
               </div>
@@ -360,7 +368,10 @@ export default function Blogs() {
                   <div>
                     <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-stone-500 sm:gap-4">
                       <span className="inline-flex items-center gap-1.5">
-                        <Calendar size={14} className="shrink-0 text-[#EA580C]" />
+                        <Calendar
+                          size={14}
+                          className="shrink-0 text-[#EA580C]"
+                        />
                         {featuredPost.date}
                       </span>
                       <span className="inline-flex items-center gap-1.5">
@@ -482,7 +493,9 @@ export default function Blogs() {
                       <div className="p-5 sm:p-6">
                         <div className="flex items-center justify-between gap-2 text-xs text-stone-500">
                           <span className="whitespace-nowrap">{post.date}</span>
-                          <span className="whitespace-nowrap">{post.readTime}</span>
+                          <span className="whitespace-nowrap">
+                            {post.readTime}
+                          </span>
                         </div>
 
                         <h3 className="mt-3 text-lg font-bold leading-snug text-[#1C1917] transition-colors group-hover:text-[#EA580C] sm:text-xl">
@@ -541,8 +554,8 @@ export default function Blogs() {
                     Decision.
                   </h2>
                   <p className="mt-3 text-sm leading-7 text-stone-300 sm:text-base">
-                    Connect with our advisory team for tailored guidance on plots,
-                    homes, or commercial investments.
+                    Connect with our advisory team for tailored guidance on
+                    plots, homes, or commercial investments.
                   </p>
                 </div>
 

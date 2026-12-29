@@ -5,11 +5,11 @@ import { FaInstagram, FaFacebookF } from "react-icons/fa";
 
 const navigateLinks = [
   { label: "Home", to: "/" },
-  { label: "Services", to: "/#experts" },
   { label: "About Us", to: "/about" },
+  { label: "Services", to: "/#experts" },
   { label: "Our Team", to: "/#team" },
-  { label: "Contact Us", to: "/contact" },
   { label: "Blogs", to: "/blogs" },
+  { label: "Contact Us", to: "/contact" },
 ];
 
 const propertyFocus = [

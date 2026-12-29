@@ -365,136 +365,137 @@ export default function Services() {
         </section>
 
         {/* ================= ALTERNATING EDITORIAL SERVICES SHOWCASE ================= */}
-        <section className="px-4 py-12 sm:px-6 sm:py-16 md:px-10 lg:py-24">
-          <div className="mx-auto max-w-7xl">
-            {/* SECTION HEADER + FILTER TABS */}
-            <div className="flex flex-col justify-between gap-5 border-b border-stone-200 pb-6 sm:gap-6 sm:pb-8 md:flex-row md:items-end">
-              <div className="min-w-0">
-                <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
-                  What We Do
+        <section className="px-4 py-12 sm:px-6 sm:py-16 md:px-8 lg:px-10 lg:py-24">
+  <div className="mx-auto max-w-7xl">
+    {/* SECTION HEADER + FILTER TABS */}
+    <div className="flex flex-col justify-between gap-4 border-b border-stone-200 pb-6 sm:gap-5 sm:pb-8 lg:flex-row lg:items-end">
+      <div className="min-w-0">
+        <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2px] text-[#EA580C] ring-1 ring-orange-200">
+          What We Do
+        </span>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl md:text-[42px] lg:text-5xl">
+          Core Real Estate{" "}
+          <span className="italic text-[#EA580C]">Services</span>
+        </h2>
+      </div>
+
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0 lg:shrink-0">
+        {categories.map((cat) => {
+          const isActive = activeCategory === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setActiveCategory(cat)}
+              className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-[1.2px] transition sm:px-4 sm:text-xs sm:tracking-[1.4px] ${
+                isActive
+                  ? "bg-[#EA580C] text-white shadow-xs"
+                  : "border border-stone-300 bg-white text-stone-700 hover:border-[#EA580C] hover:text-[#EA580C]"
+              }`}
+            >
+              {cat}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+
+    {/* BALANCED ALTERNATING ROWS */}
+    <div className="mt-8 space-y-6 sm:mt-12 sm:space-y-10 lg:mt-14 lg:space-y-16">
+      {visibleServices.map((service, index) => {
+        const isReversed = index % 2 === 1;
+        const { Icon } = service;
+
+        return (
+          <article
+            key={service.id}
+            className="grid min-w-0 grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_14px_40px_rgba(28,25,23,0.05)] sm:rounded-3xl md:grid-cols-12"
+          >
+            {/* IMAGE COLUMN */}
+            <div
+              className={`relative aspect-[16/10] w-full overflow-hidden md:col-span-5 md:aspect-auto md:min-h-[320px] lg:col-span-6 lg:min-h-[420px] ${
+                isReversed ? "md:order-2" : "md:order-1"
+              }`}
+            >
+              <img
+                src={service.image}
+                alt={service.title}
+                className="h-full w-full object-cover object-center"
+                loading="lazy"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/55 via-transparent to-transparent" />
+
+              <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-2 sm:left-5 sm:top-5 sm:gap-2.5">
+                <span className="whitespace-nowrap rounded-full bg-[#1C1917]/85 px-3 py-1 text-xs font-bold tracking-[2px] text-[#FDBA74] backdrop-blur-xs sm:px-3.5">
+                  {service.displayNumber}
                 </span>
-                <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl md:text-5xl">
-                  Core Real Estate{" "}
-                  <span className="italic text-[#EA580C]">Services</span>
-                </h2>
-              </div>
-
-              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
-                {categories.map((cat) => {
-                  const isActive = activeCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setActiveCategory(cat)}
-                      className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-3.5 py-2 text-[11px] font-bold uppercase tracking-[1.2px] transition sm:px-4 sm:text-xs sm:tracking-[1.4px] ${
-                        isActive
-                          ? "bg-[#EA580C] text-white shadow-xs"
-                          : "border border-stone-300 bg-white text-stone-700 hover:border-[#EA580C] hover:text-[#EA580C]"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
+                <span className="whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.4px] text-[#1C1917] backdrop-blur-xs sm:px-3.5 sm:tracking-[1.5px]">
+                  {service.badgeLabel || service.category}
+                </span>
               </div>
             </div>
 
-            {/* BALANCED ALTERNATING ROWS */}
-            <div className="mt-8 space-y-6 sm:mt-14 sm:space-y-12 lg:space-y-16">
-              {visibleServices.map((service, index) => {
-                const isReversed = index % 2 === 1;
-                const { Icon } = service;
+            {/* CONTENT COLUMN */}
+            <div
+              className={`flex min-w-0 flex-col justify-between p-5 sm:p-7 md:col-span-7 md:p-7 lg:col-span-6 lg:p-12 ${
+                isReversed ? "md:order-1" : "md:order-2"
+              }`}
+            >
+              <div>
+                <div className="flex items-start gap-3 sm:items-center sm:gap-3.5">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200 sm:h-11 sm:w-11">
+                    <Icon size={20} />
+                  </div>
+                  <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#EA580C] sm:text-xs sm:tracking-[1.8px]">
+                    {service.subtitle}
+                  </p>
+                </div>
 
-                return (
-                  <article
-                    key={service.id}
-                    className="grid min-w-0 grid-cols-1 items-stretch overflow-hidden rounded-2xl border border-stone-200/90 bg-white shadow-[0_14px_40px_rgba(28,25,23,0.05)] sm:rounded-3xl lg:grid-cols-12"
-                  >
-                    {/* IMAGE COLUMN (6 COLS) */}
-                    <div
-                      className={`relative aspect-[16/10] w-full overflow-hidden sm:aspect-auto sm:min-h-[320px] lg:col-span-6 lg:min-h-[420px] ${
-                        isReversed ? "lg:order-2" : "lg:order-1"
-                      }`}
+                <h3 className="mt-4 text-xl font-bold leading-snug text-[#1C1917] sm:text-2xl md:text-[26px] lg:text-3xl">
+                  {service.title}
+                </h3>
+
+                <p className="mt-3 text-sm leading-7 text-stone-600 sm:text-base">
+                  {service.desc}
+                </p>
+
+                <ul className="mt-5 space-y-2.5 border-t border-stone-100 pt-4 sm:mt-6 sm:space-y-3 sm:pt-5">
+                  {service.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-3 text-sm text-stone-700"
                     >
-                      <img
-                        src={service.image}
-                        alt={service.title}
-                        className="h-full w-full object-cover object-center"
-                        loading="lazy"
-                      />
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200">
+                        <Check size={12} />
+                      </span>
+                      <span className="leading-6">{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1C1917]/55 via-transparent to-transparent" />
+              <div className="mt-6 flex flex-col gap-3 border-t border-stone-100 pt-4 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-5">
+                <Link
+                  to="/contact#contact-form"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:bg-[#EA580C] sm:w-auto"
+                >
+                  <span>Enquire Now</span>
+                  <ArrowUpRight size={15} />
+                </Link>
 
-                      <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-2 sm:left-5 sm:top-5 sm:gap-2.5">
-                        <span className="whitespace-nowrap rounded-full bg-[#1C1917]/85 px-3 py-1 text-xs font-bold tracking-[2px] text-[#FDBA74] backdrop-blur-xs sm:px-3.5">
-                          {service.displayNumber}
-                        </span>
-                        <span className="whitespace-nowrap rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold uppercase tracking-[1.4px] text-[#1C1917] backdrop-blur-xs sm:px-3.5 sm:tracking-[1.5px]">
-                          {service.badgeLabel || service.category}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* CONTENT COLUMN (6 COLS) */}
-                    <div
-                      className={`flex min-w-0 flex-col justify-between p-5 sm:p-8 lg:col-span-6 lg:p-12 ${
-                        isReversed ? "lg:order-1" : "lg:order-2"
-                      }`}
-                    >
-                      <div>
-                        <div className="flex items-start gap-3 sm:items-center sm:gap-3.5">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200 sm:h-11 sm:w-11">
-                            <Icon size={20} />
-                          </div>
-                          <p className="text-[11px] font-bold uppercase tracking-[1.4px] text-[#EA580C] sm:text-xs sm:tracking-[1.8px]">
-                            {service.subtitle}
-                          </p>
-                        </div>
-
-                        <h3 className="mt-4 text-xl font-bold leading-snug text-[#1C1917] sm:text-2xl md:text-3xl">
-                          {service.title}
-                        </h3>
-
-                        <p className="mt-3 text-sm leading-7 text-stone-600 sm:text-base">
-                          {service.desc}
-                        </p>
-
-                        <ul className="mt-5 space-y-2.5 border-t border-stone-100 pt-4 sm:mt-6 sm:space-y-3 sm:pt-5">
-                          {service.points.map((point) => (
-                            <li
-                              key={point}
-                              className="flex items-start gap-3 text-sm text-stone-700"
-                            >
-                              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200">
-                                <Check size={12} />
-                              </span>
-                              <span className="leading-6">{point}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-6 flex flex-col gap-3 border-t border-stone-100 pt-4 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-5">
-                        <Link
-                          to="/contact#contact-form"
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#1C1917] px-5 py-2.5 text-xs font-bold uppercase tracking-[1.5px] text-white transition hover:bg-[#EA580C] sm:w-auto"
-                        >
-                          <span>Enquire Now</span>
-                          <ArrowUpRight size={15} />
-                        </Link>
-
-                        <span className="text-center text-xs font-medium text-stone-400 sm:text-left">
-                          Virsaa Advisory
-                        </span>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
+                <span className="text-center text-xs font-medium text-stone-400 sm:text-left">
+                  Virsaa Advisory
+                </span>
+              </div>
             </div>
-          </div>
-        </section>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
 
         {/* ================= 4-STEP ALIGNED PROCESS ================= */}
         <section className="border-y border-stone-200/80 bg-[#FFF7ED] px-4 py-12 sm:px-6 sm:py-16 md:px-10 lg:py-20">

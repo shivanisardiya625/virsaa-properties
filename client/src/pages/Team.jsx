@@ -296,7 +296,7 @@ export default function Team() {
           />
 
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border-[40px] border-[#F97316]/15 sm:h-80 sm:w-80 sm:border-[50px]" />
-
+{/* 
           <div className="relative z-10 mx-auto max-w-7xl">
             <div className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3.5 py-1.5 backdrop-blur-sm sm:gap-2.5 sm:px-4">
               <Sparkles size={14} className="shrink-0 text-[#F97316]" />
@@ -330,7 +330,43 @@ export default function Team() {
                 </Link>
               </div>
             </div>
-          </div>
+          </div> */}
+
+          <div className="relative z-10 mx-auto max-w-7xl">
+  <div className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-[#F97316]/40 bg-[#1C1917]/65 px-3 py-1 backdrop-blur-sm sm:gap-2 sm:px-3.5">
+    <Sparkles size={13} className="shrink-0 text-[#F97316]" />
+    <span className="truncate text-[11px] font-semibold uppercase tracking-[1.4px] text-[#FDBA74] sm:text-xs sm:tracking-[2px]">
+      The People Behind Virsaa
+    </span>
+  </div>
+
+  <div className="mt-3.5 grid grid-cols-1 items-end gap-3.5 sm:mt-4 sm:gap-4 lg:grid-cols-12 lg:gap-5">
+    <div className="min-w-0 lg:col-span-7">
+      <h1 className="text-3xl font-semibold leading-[1.06] tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
+        Dedicated Advisors,{" "}
+        <span className="italic text-[#F97316]">Trusted</span>{" "}
+        Guidance.
+      </h1>
+    </div>
+
+    <div className="w-full min-w-0 rounded-2xl border border-white/15 bg-[#1C1917]/70 p-4 backdrop-blur-md sm:p-5 lg:col-span-5">
+      <p className="text-sm leading-6 text-stone-200 sm:text-base sm:leading-7">
+        Behind every successful property decision is a team that
+        values transparency, local expertise, and personal attention
+        at every step of your journey.
+      </p>
+
+      <Link
+        to="/contact"
+        className="mt-3.5 inline-flex items-center gap-2 border-b-2 border-[#F97316] pb-1 text-xs font-bold uppercase tracking-[1.4px] text-white transition hover:text-[#FDBA74] sm:mt-4 sm:pb-1.5 sm:tracking-[1.6px]"
+      >
+        <span>Connect With Our Advisors</span>
+        <ArrowUpRight size={16} className="shrink-0 text-[#F97316]" />
+      </Link>
+    </div>
+  </div>
+</div>
+
         </section>
 
         {/* ================= LEADERSHIP SPOTLIGHT ================= */}
