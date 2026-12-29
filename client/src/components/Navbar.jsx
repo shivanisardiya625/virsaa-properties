@@ -27,8 +27,8 @@ const navItems = [
 ];
 
 const socialLinks = [
-  { name: "Facebook", href: "#facebook", Icon: FaFacebookF },
   { name: "Instagram", href: "#instagram", Icon: FaInstagram },
+  { name: "Facebook", href: "#facebook", Icon: FaFacebookF },
 ];
 
 const budgetOptions = ["₹40L – ₹75L", "₹75L – ₹1.5Cr", "₹1.5Cr+"];
