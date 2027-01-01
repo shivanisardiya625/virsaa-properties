@@ -1709,7 +1709,7 @@ function Home() {
         </div>
 
         {/* CLIENT TESTIMONIALS SECTION */}
-        <section
+        {/* <section
           aria-label="What People Say About Us"
           onMouseEnter={() => setIsTestimonialPaused(true)}
           onMouseLeave={() => setIsTestimonialPaused(false)}
@@ -1925,7 +1925,229 @@ function Home() {
               })}
             </div>
           </div>
-        </section>
+        </section> */}
+
+        <section
+  aria-label="What People Say About Us"
+  onMouseEnter={() => setIsTestimonialPaused(true)}
+  onMouseLeave={() => setIsTestimonialPaused(false)}
+  className="relative z-10 overflow-hidden border-t border-stone-200/80 bg-white py-12 font-sans text-[#1C1917] sm:py-16 md:py-20 lg:py-24"
+>
+  <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full border-[36px] border-[#EA580C]/10" />
+
+  <div className="relative mx-auto max-w-7xl px-4 sm:px-6 md:px-8 lg:px-10">
+    {/* HEADER + CONTROLS */}
+    <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 md:mb-12 md:flex-row md:items-end md:gap-6">
+      <div className="min-w-0">
+        <span className="inline-block rounded-full bg-[#FFF7ED] px-3.5 py-1 text-xs font-bold uppercase tracking-[2.2px] text-[#EA580C] ring-1 ring-orange-200">
+          Client Stories
+        </span>
+        <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#1C1917] sm:text-4xl md:text-[40px] md:leading-[1.12] lg:text-5xl">
+          What People Say{" "}
+          <span className="italic text-[#EA580C]">About Us</span>
+        </h2>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2.5 self-start md:self-auto">
+        <span className="mr-1 whitespace-nowrap text-xs font-semibold uppercase tracking-[1.5px] text-stone-500 tabular-nums sm:mr-2">
+          0{currentIdx + 1} / 0{reviewList.length}
+        </span>
+        <button
+          type="button"
+          onClick={goPrev}
+          aria-label="Previous testimonial"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-[#1C1917] shadow-xs transition hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
+        >
+          <ChevronLeft size={18} />
+        </button>
+        <button
+          type="button"
+          onClick={goNext}
+          aria-label="Next testimonial"
+          className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-stone-300 bg-white text-[#1C1917] shadow-xs transition hover:border-[#EA580C] hover:bg-[#EA580C] hover:text-white"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </div>
+    </div>
+
+    {/* MAIN GRID */}
+    <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+      {/* FEATURED QUOTE CARD */}
+      <article className="relative flex min-w-0 flex-col justify-between rounded-2xl border border-stone-200/90 bg-[#FAF8F4] p-5 shadow-[0_18px_45px_rgba(28,25,23,0.06)] sm:rounded-3xl sm:p-8 lg:col-span-7 lg:p-9">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {activeItem.role && (
+              <span className="inline-flex items-center rounded-full bg-[#FFF7ED] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[1.6px] text-[#EA580C] ring-1 ring-orange-200">
+                {activeItem.role}
+              </span>
+            )}
+
+            <div className="flex items-center gap-1">
+              {[0, 1, 2, 3, 4].map((star) => (
+                <Star
+                  key={star}
+                  size={15}
+                  className="fill-[#F97316] text-[#F97316]"
+                />
+              ))}
+            </div>
+          </div>
+
+          <Quote size={30} className="mt-5 text-[#FDBA74] sm:mt-6" />
+
+          <blockquote className="mt-3 text-base font-medium leading-7 text-[#1C1917] sm:text-xl sm:leading-9">
+            &ldquo;{activeItem.quote}&rdquo;
+          </blockquote>
+        </div>
+
+        <div className="mt-7 flex flex-col gap-4 border-t border-stone-200/80 pt-5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pt-6">
+          <div className="flex min-w-0 items-center gap-3.5">
+            {activeItem.image ? (
+              <img
+                src={activeItem.image}
+                alt={activeItem.author}
+                className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[#EA580C]/30 sm:h-12 sm:w-12"
+              />
+            ) : (
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1C1917] text-sm font-bold text-[#FDBA74] sm:h-12 sm:w-12">
+                {activeInitials}
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <h3 className="truncate text-sm font-bold text-[#1C1917] sm:text-base">
+                {activeItem.author}
+              </h3>
+              <p className="text-xs text-stone-500">
+                {activeItem.timeAgo || "Verified Client"}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/contact"
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[1.5px] text-[#EA580C] transition hover:text-[#1C1917]"
+          >
+            <span>Book Consultation</span>
+            <ArrowUpRight size={15} />
+          </Link>
+        </div>
+      </article>
+
+      {/* SWITCHER CARDS + RATING SUMMARY */}
+      <div className="flex min-w-0 flex-col justify-between gap-4 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-1">
+          {switcherItems.map((item, idx) => {
+            const isSelected = item.originalIndex === currentIdx;
+            const itemInitials = getInitials(item.author);
+
+            return (
+              <button
+                key={`${item.author || "item"}-${item.originalIndex}-${idx}`}
+                type="button"
+                onClick={() => selectReview(item.originalIndex)}
+                className={`group relative w-full cursor-pointer rounded-2xl border p-4 text-left transition-all duration-300 sm:p-5 ${
+                  isSelected
+                    ? "border-[#EA580C] bg-[#1C1917] text-white shadow-[0_14px_30px_rgba(28,25,23,0.14)]"
+                    : "border-stone-200/90 bg-[#FAF8F4]/70 text-[#1C1917] hover:border-[#EA580C]/70 hover:bg-[#FFF7ED]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                        isSelected
+                          ? "bg-[#EA580C] text-white"
+                          : "bg-[#FFF7ED] text-[#EA580C] ring-1 ring-orange-200"
+                      }`}
+                    >
+                      {itemInitials}
+                    </div>
+
+                    <div className="min-w-0">
+                      <p
+                        className={`truncate text-sm font-bold ${
+                          isSelected ? "text-white" : "text-[#1C1917]"
+                        }`}
+                      >
+                        {item.author}
+                      </p>
+                      <p
+                        className={`truncate text-xs ${
+                          isSelected ? "text-[#FDBA74]" : "text-stone-500"
+                        }`}
+                      >
+                        {item.role || item.timeAgo || "Verified Client"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`shrink-0 text-[11px] font-bold uppercase tracking-wider tabular-nums ${
+                      isSelected ? "text-[#F97316]" : "text-stone-400"
+                    }`}
+                  >
+                    0{item.originalIndex + 1}
+                  </span>
+                </div>
+
+                <p
+                  className={`mt-3 line-clamp-2 text-xs leading-6 ${
+                    isSelected ? "text-stone-200" : "text-stone-600"
+                  }`}
+                >
+                  &ldquo;{item.quote}&rdquo;
+                </p>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-orange-200/80 bg-[#FFF7ED] px-4 py-3.5 sm:px-5 sm:py-4">
+          <div>
+            <p className="text-sm font-bold text-[#1C1917]">
+              4.9 / 5 Average Rating
+            </p>
+            <p className="text-xs text-stone-600">
+              Trusted by families &amp; property investors
+            </p>
+          </div>
+          <div className="flex items-center gap-0.5 text-[#F97316]">
+            {[0, 1, 2, 3, 4].map((star) => (
+              <Star
+                key={star}
+                size={14}
+                className="fill-[#F97316] text-[#F97316]"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {/* DOTS */}
+    <div className="mt-8 flex items-center justify-center gap-2.5 sm:mt-10">
+      {reviewList.map((item, idx) => {
+        const isActive = idx === currentIdx;
+        return (
+          <button
+            key={`${item.author || "dot"}-${idx}`}
+            type="button"
+            onClick={() => selectReview(idx)}
+            aria-label={`View testimonial from ${item.author || "client"}`}
+            className={`h-2.5 cursor-pointer rounded-full transition-all duration-300 ${
+              isActive
+                ? "w-8 bg-[#EA580C]"
+                : "w-2.5 bg-stone-300 hover:bg-[#F97316]/60"
+            }`}
+          />
+        );
+      })}
+    </div>
+  </div>
+</section>
+
 
         {/* QUICK SITE VISIT & CALLBACK ENQUIRY */}
         <section
