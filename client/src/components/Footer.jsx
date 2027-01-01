@@ -285,7 +285,7 @@ export default function Footer() {
                   href="tel:+910000000000"
                   className="transition hover:text-[#EA580C]"
                 >
-                  +91 9876543210
+                  +91 XXXXX XXXXX
                 </a>
               </div>
 
@@ -313,8 +313,17 @@ export default function Footer() {
         {/* BOTTOM COPYRIGHT BAR */}
         <div className="mt-5 flex flex-col items-center justify-center gap-0.5 border-t border-stone-200/90 pt-3 pb-3 text-center text-xs text-stone-600">
           <p className="font-medium text-stone-700">
-            @2026 virsaa properties | Designed and developed by Vibrantick infotech solutions
-          </p>
+  @2026 virsaa properties |{" "}
+  <Link
+    to="/vibrantick"
+    target="_blank"
+    rel="noopener noreferrer"
+    className="font-semibold text-[#1C1917] underline-offset-4 transition hover:text-[#EA580C]  hover:underline"
+  >
+    Designed and developed by Vibrantick infotech solutions
+  </Link>
+</p>
+
         </div>
       </div>
     </footer>
